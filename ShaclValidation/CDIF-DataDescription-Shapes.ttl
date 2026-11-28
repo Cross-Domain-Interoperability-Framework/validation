@@ -1095,11 +1095,11 @@ cdifd:structuredDataSetLocatorMappingShape a sh:NodeShape ;
     sh:targetClass cdi:StructuredDataSet .
 
 cdifd:tabularDataShape a sh:NodeShape ;
-    sh:message "A TabularTextDataSet must specify either cdi:isDelimited=true or cdi:isFixedWidth=true." ;
-    sh:or ( [ sh:property [ sh:hasValue true ;
+    sh:message "A TabularTextDataSet must set exactly one of cdi:isDelimited and cdi:isFixedWidth to true." ;
+    sh:targetClass cdi:TabularTextDataSet ;
+    sh:xone ( [ sh:property [ sh:hasValue true ;
                         sh:path cdi:isDelimited ] ] [ sh:property [ sh:hasValue true ;
-                        sh:path cdi:isFixedWidth ] ] ) ;
-    sh:targetClass cdi:TabularTextDataSet .
+                        sh:path cdi:isFixedWidth ] ] ) .
 
 cdifd:tabularTextDataSetMappingsShape a sh:NodeShape ;
     sh:property [ sh:message "A TabularTextDataSet must have physical mappings (cdif:hasPhysicalMapping) linking variables to columns; required by the JSON Schema of both cdifTabularData and cdifTabularTextDataSet." ;
