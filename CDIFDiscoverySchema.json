@@ -49,43 +49,15 @@
             "type": "object",
             "properties": {
                 "@context": {
-                    "description": "JSON-LD context declaring the skos namespace prefix. May be a single object or an array of strings and objects.",
-                    "anyOf": [
-                        {
-                            "type": "object",
-                            "properties": {
-                                "skos": {
-                                    "const": "http://www.w3.org/2004/02/skos/core#"
-                                }
-                            },
-                            "required": [
-                                "skos"
-                            ]
-                        },
-                        {
-                            "type": "array",
-                            "items": {
-                                "anyOf": [
-                                    {
-                                        "type": "string"
-                                    },
-                                    {
-                                        "type": "object"
-                                    }
-                                ]
-                            },
-                            "contains": {
-                                "type": "object",
-                                "properties": {
-                                    "skos": {
-                                        "const": "http://www.w3.org/2004/02/skos/core#"
-                                    }
-                                },
-                                "required": [
-                                    "skos"
-                                ]
-                            }
+                    "description": "JSON-LD context (an object) declaring the skos namespace prefix.",
+                    "type": "object",
+                    "properties": {
+                        "skos": {
+                            "const": "http://www.w3.org/2004/02/skos/core#"
                         }
+                    },
+                    "required": [
+                        "skos"
                     ]
                 },
                 "@id": {
@@ -554,13 +526,15 @@
                 },
                 "@language": {
                     "type": "string",
-                    "description": "BCP 47 language tag (e.g. en, fr, de)."
+                    "description": "BCP 47 language tag (e.g. en, en-GB, zh-Hant-TW).",
+                    "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
                 }
             },
             "required": [
                 "@value",
                 "@language"
-            ]
+            ],
+            "additionalProperties": false
         },
         "ObjectReference": {
             "title": "Object Reference",
@@ -589,22 +563,18 @@
                     ],
                     "type": "array",
                     "items": {
-                        "anyOf": [
-                            {
-                                "type": "string",
-                                "enum": [
-                                    "schema:Organization",
-                                    "schema:FundingAgency",
-                                    "schema:Consortium",
-                                    "schema:Corporation",
-                                    "schema:EducationalOrganization",
-                                    "schema:FundingScheme",
-                                    "schema:GovernmentOrganization",
-                                    "schema:NGO",
-                                    "schema:Project",
-                                    "schema:ResearchOrganization"
-                                ]
-                            }
+                        "type": "string",
+                        "enum": [
+                            "schema:Organization",
+                            "schema:FundingAgency",
+                            "schema:Consortium",
+                            "schema:Corporation",
+                            "schema:EducationalOrganization",
+                            "schema:FundingScheme",
+                            "schema:GovernmentOrganization",
+                            "schema:NGO",
+                            "schema:Project",
+                            "schema:ResearchOrganization"
                         ]
                     },
                     "contains": {
@@ -1099,7 +1069,7 @@
                         },
                         "time:hasTRS": {
                             "type": "string",
-                            "description": "identifier for a temporal reference system; default is million years before prsent as a decimal number",
+                            "description": "identifier for a temporal reference system; default is million years before present as a decimal number",
                             "default": "http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime"
                         },
                         "time:numericPosition": {

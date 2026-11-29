@@ -180,7 +180,7 @@
             ]
         },
         "CdifCodelistConcept": {
-            "description": "A SKOS Concept constrained for CDIF codelist use. Must have a resolvable @id, skos:inScheme, skos:notation, and skos:prefLabel. Becasue JSON-LD is an open-world implementation, any other skos properties may be included.",
+            "description": "A SKOS Concept constrained for CDIF codelist use. Must have a resolvable @id, skos:inScheme, skos:notation, and skos:prefLabel. Because JSON-LD is an open-world implementation, any other skos properties may be included.",
             "type": "object",
             "properties": {
                 "@id": {
@@ -250,7 +250,7 @@
             "properties": {
                 "@type": {
                     "type": "array",
-                    "description": "Must include both schema:PropertyValue and cdi:InstanceVariable. Additional types may be included.",
+                    "description": "Must include cdi:InstanceVariable. As a schema:variableMeasured item it also carries schema:PropertyValue, or schema:PropertyValueSpecification when it describes a specification (a permitted range, default or unit) rather than measured values; the variableMeasured block checks that half. Additional types may be included.",
                     "items": {
                         "type": "string"
                     },
@@ -260,7 +260,7 @@
                 },
                 "cdif:physicalDataType": {
                     "$ref": "#/$defs/cdifConceptOrTermOrString",
-                    "description": "identifier or name for the data type concept."
+                    "description": "identifier or name for the data type concept. Optional, but recommended."
                 },
                 "cdif:role": {
                     "type": "string",
@@ -378,8 +378,7 @@
                             "description": "string label associated with the variable in the dataset serialization"
                         },
                         "schema:description": {
-                            "type": "string",
-                            "default": "missing"
+                            "type": "string"
                         },
                         "schema:alternateName": {
                             "type": "array",
@@ -701,43 +700,15 @@
             "type": "object",
             "properties": {
                 "@context": {
-                    "description": "JSON-LD context declaring the skos namespace prefix. May be a single object or an array of strings and objects.",
-                    "anyOf": [
-                        {
-                            "type": "object",
-                            "properties": {
-                                "skos": {
-                                    "const": "http://www.w3.org/2004/02/skos/core#"
-                                }
-                            },
-                            "required": [
-                                "skos"
-                            ]
-                        },
-                        {
-                            "type": "array",
-                            "items": {
-                                "anyOf": [
-                                    {
-                                        "type": "string"
-                                    },
-                                    {
-                                        "type": "object"
-                                    }
-                                ]
-                            },
-                            "contains": {
-                                "type": "object",
-                                "properties": {
-                                    "skos": {
-                                        "const": "http://www.w3.org/2004/02/skos/core#"
-                                    }
-                                },
-                                "required": [
-                                    "skos"
-                                ]
-                            }
+                    "description": "JSON-LD context (an object) declaring the skos namespace prefix.",
+                    "type": "object",
+                    "properties": {
+                        "skos": {
+                            "const": "http://www.w3.org/2004/02/skos/core#"
                         }
+                    },
+                    "required": [
+                        "skos"
                     ]
                 },
                 "@id": {
@@ -1288,13 +1259,15 @@
                 },
                 "@language": {
                     "type": "string",
-                    "description": "BCP 47 language tag (e.g. en, fr, de)."
+                    "description": "BCP 47 language tag (e.g. en, en-GB, zh-Hant-TW).",
+                    "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
                 }
             },
             "required": [
                 "@value",
                 "@language"
-            ]
+            ],
+            "additionalProperties": false
         },
         "ObjectReference": {
             "title": "Object Reference",
@@ -1323,22 +1296,18 @@
                     ],
                     "type": "array",
                     "items": {
-                        "anyOf": [
-                            {
-                                "type": "string",
-                                "enum": [
-                                    "schema:Organization",
-                                    "schema:FundingAgency",
-                                    "schema:Consortium",
-                                    "schema:Corporation",
-                                    "schema:EducationalOrganization",
-                                    "schema:FundingScheme",
-                                    "schema:GovernmentOrganization",
-                                    "schema:NGO",
-                                    "schema:Project",
-                                    "schema:ResearchOrganization"
-                                ]
-                            }
+                        "type": "string",
+                        "enum": [
+                            "schema:Organization",
+                            "schema:FundingAgency",
+                            "schema:Consortium",
+                            "schema:Corporation",
+                            "schema:EducationalOrganization",
+                            "schema:FundingScheme",
+                            "schema:GovernmentOrganization",
+                            "schema:NGO",
+                            "schema:Project",
+                            "schema:ResearchOrganization"
                         ]
                     },
                     "contains": {
@@ -1810,7 +1779,7 @@
                         },
                         "time:hasTRS": {
                             "type": "string",
-                            "description": "identifier for a temporal reference system; default is million years before prsent as a decimal number",
+                            "description": "identifier for a temporal reference system; default is million years before present as a decimal number",
                             "default": "http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime"
                         },
                         "time:numericPosition": {
