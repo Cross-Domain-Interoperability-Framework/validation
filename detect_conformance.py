@@ -102,11 +102,30 @@ CONFORMANCE_CLASSES = [
     {
         "uri": "https://w3id.org/cdif/core/2.0",
         "replaces": ["https://w3id.org/cdif/core/1.1", "https://w3id.org/cdif/core/1.0"],
-        # A described dataset: a schema:Dataset (not the catalog record) with a
-        # name and an identifier.
+        # A described dataset with every property cdifCore/schema.yaml requires:
+        # an IRI, a schema:Dataset (not the catalog record) with name, identifier,
+        # dateModified and a catalog record in subjectOf (cdifCatalogRecord's
+        # required @id, @type, additionalType dcat:CatalogRecord, about; not its
+        # dcterms:conformsTo, which is the claim detection is compared with and
+        # --apply writes, so requiring it would make detection circular),
+        # license or conditionsOfAccess, url or distribution, and a landing page
+        # when a bundle distribution (a schema:Collection) has no contentUrl.
+        # @context is JSON syntax, not RDF, so only the JSON Schema checks it.
+        # Mirrors cdifCore/conformance.json in the building blocks.
         "presence": """ASK {
-            ?d a schema:Dataset ; schema:name ?n ; schema:identifier ?i .
+            ?d a schema:Dataset ; schema:name ?n ; schema:identifier ?i ;
+               schema:dateModified ?m ; schema:subjectOf ?r .
+            FILTER (isIRI(?d))
             FILTER NOT EXISTS { ?d schema:additionalType dcat:CatalogRecord }
+            ?r a ?rt ; schema:additionalType dcat:CatalogRecord ; schema:about ?a .
+            FILTER (isIRI(?r))
+            FILTER EXISTS { { ?d schema:license ?l } UNION { ?d schema:conditionsOfAccess ?l } }
+            FILTER EXISTS { { ?d schema:url ?u } UNION { ?d schema:distribution ?x } }
+            FILTER NOT EXISTS {
+                ?d schema:distribution ?b . ?b a schema:Collection .
+                FILTER NOT EXISTS { ?b schema:contentUrl ?bu }
+                FILTER NOT EXISTS { ?d schema:url ?du }
+            }
         }""",
         "shacl": None,  # baseline; structural validity is the JSON Schema's job
     },

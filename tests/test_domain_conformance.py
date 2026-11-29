@@ -76,6 +76,17 @@ def _doc(types=None, component_types=None, named_components=True, conforms=None)
     return d
 
 
+def _core_doc():
+    """A record with every property cdifCore requires, and nothing more."""
+    d = _doc(conforms=[])
+    d["@context"]["dcat"] = "http://www.w3.org/ns/dcat#"
+    d["schema:dateModified"] = "2026-11-28"
+    d["schema:license"] = {"@id": "https://creativecommons.org/licenses/by/4.0/"}
+    d["schema:url"] = {"@id": "https://example.org/rec.html"}
+    d["schema:subjectOf"]["schema:about"] = {"@id": "https://example.org/rec"}
+    return d
+
+
 def _write_sidecar(root, folder, **fields):
     p = root / "profiles" / folder
     p.mkdir(parents=True, exist_ok=True)
@@ -84,13 +95,13 @@ def _write_sidecar(root, folder, **fields):
 
 class StageOneAliasTest(unittest.TestCase):
     def test_bare_record_is_core_not_discovery(self):
-        # Use-based discovery rule: name+identifier alone is core, not discovery.
-        uris = dc.detect_cdif_conformance(_doc(), do_shacl=False)
+        # Use-based discovery rule: a core record with no enrichment is core, not discovery.
+        uris = dc.detect_cdif_conformance(_core_doc(), do_shacl=False)
         self.assertIn("https://w3id.org/cdif/core/2.0", uris)
         self.assertNotIn("https://w3id.org/cdif/discovery/2.0", uris)
 
     def test_discovery_detected_on_enrichment_use(self):
-        doc = _doc()
+        doc = _core_doc()
         doc["schema:spatialCoverage"] = {"@type": "schema:Place",
                                          "schema:name": "Somewhere"}
         uris = dc.detect_cdif_conformance(doc, do_shacl=False)
@@ -100,7 +111,7 @@ class StageOneAliasTest(unittest.TestCase):
     def test_deprecated_alias_still_works_and_warns(self):
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            uris = dc.detect_conformance(_doc(), do_shacl=False)
+            uris = dc.detect_conformance(_core_doc(), do_shacl=False)
         self.assertIn("https://w3id.org/cdif/core/2.0", uris)
         self.assertTrue(any(issubclass(w.category, DeprecationWarning)
                             for w in caught),
