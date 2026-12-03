@@ -95,6 +95,10 @@ ARRAY_PROPERTIES = [
     'cdi:statistic',
     'cdif:hasPhysicalMapping',
     'cdif:uses',
+    # cdif:uses was renamed cdif:uses_Concept in 2.0 (mBB review F4); type: array at all
+    # three sites (InstanceVariable, RepresentedVariable, UnitType). cdif:uses stays for
+    # 1.1 documents.
+    'cdif:uses_Concept',
     'cdif:recommendedDataType',
     'cdif:isComposedOf',
     # type: array at all three of its sites in cdifDataStructure (DataStructure,
