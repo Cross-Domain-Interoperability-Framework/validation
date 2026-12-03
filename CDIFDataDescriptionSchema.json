@@ -162,15 +162,8 @@
                     "minItems": 1
                 },
                 "cdi:hasWeight": {
-                    "description": "The InstanceVariable whose values were used as weights (inline cdifInstanceVariable node or an @id-reference).",
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/CdifInstanceVariable"
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ]
+                    "$ref": "#/$defs/ObjectReference",
+                    "description": "The InstanceVariable whose values were used as weights, as an @id reference to a variable declared in schema:variableMeasured."
                 }
             },
             "required": [
@@ -180,12 +173,23 @@
             ]
         },
         "CdifCodelistConcept": {
-            "description": "A SKOS Concept constrained for CDIF codelist use. Must have a resolvable @id, skos:inScheme, skos:notation, and skos:prefLabel. Because JSON-LD is an open-world implementation, any other skos properties may be included.",
+            "description": "A SKOS Concept constrained for CDIF codelist use. Must be typed skos:Concept and have a resolvable @id, skos:inScheme, skos:notation, and skos:prefLabel. Because JSON-LD is an open-world implementation, any other skos properties may be included.",
             "type": "object",
             "properties": {
                 "@id": {
                     "type": "string",
                     "description": "Globally unique, resolvable URI for this concept."
+                },
+                "@type": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "contains": {
+                        "const": "skos:Concept"
+                    },
+                    "minItems": 1,
+                    "description": "Must include skos:Concept. Required (review G2, 2026-12-01), as the scheme's skos:ConceptScheme is; until then an untyped concept validated."
                 },
                 "skos:inScheme": {
                     "description": "The concept scheme this concept belongs to. Required for CDIF codelist concepts.",
@@ -196,7 +200,21 @@
                 },
                 "skos:prefLabel": {
                     "description": "Preferred lexical label for this concept. A single string,\na single language-tagged value, or an array of language-tagged values.\nEach language should appear at most once.\n\n**Uniqueness rule.** Each language should appear at most once in the\nset of prefLabel values. Two prefLabel values with duplicate `@language`\ntags are non-conformant. Consumers may reject or arbitrarily pick one.\n\n**Relationship to skos:altLabel.** Alternate labels (acronyms,\nspelling variants, obsolete names) go on `skos:altLabel`, NOT on\n`prefLabel`. A concept has exactly one preferred label per language.\n",
-                    "type": "string"
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/$defs/CdifCodelist_LanguageTaggedValue"
+                        },
+                        {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "$ref": "#/$defs/CdifCodelist_LanguageTaggedValue"
+                            }
+                        }
+                    ]
                 },
                 "skos:notation": {
                     "description": "Classification code for this concept within a scheme.",
@@ -239,355 +257,31 @@
             },
             "required": [
                 "@id",
+                "@type",
                 "skos:inScheme",
                 "skos:prefLabel",
                 "skos:notation"
             ]
         },
-        "CdifInstanceVariable": {
-            "title": "CDIF Instance Variable",
+        "CdifCodelist_LanguageTaggedValue": {
             "type": "object",
+            "description": "An RDF literal value with a language tag, serialized as a JSON-LD value object.",
             "properties": {
-                "@type": {
-                    "type": "array",
-                    "description": "Must include cdi:InstanceVariable. As a schema:variableMeasured item it also carries schema:PropertyValue, or schema:PropertyValueSpecification when it describes a specification (a permitted range, default or unit) rather than measured values; the variableMeasured block checks that half. Additional types may be included.",
-                    "items": {
-                        "type": "string"
-                    },
-                    "contains": {
-                        "const": "cdi:InstanceVariable"
-                    }
-                },
-                "cdif:physicalDataType": {
-                    "$ref": "#/$defs/cdifConceptOrTermOrString",
-                    "description": "identifier or name for the data type concept. Optional, but recommended."
-                },
-                "cdif:role": {
+                "@value": {
                     "type": "string",
-                    "enum": [
-                        "UnitIdentifier",
-                        "Measure",
-                        "Attribute",
-                        "Dimension",
-                        "Descriptor",
-                        "ReferenceVariable"
-                    ],
-                    "description": "Specifies the role this variable plays in a data structure. UnitIdentifier names the unit a row describes; Measure holds observed/derived values; Attribute qualifies an observation; Dimension addresses a cell in a multi-dimensional cube; Descriptor names the variable that a Reference column records values for (long format); ReferenceVariable holds those recorded values."
+                    "description": "The text content."
                 },
-                "cdif:simpleUnitOfMeasure": {
-                    "description": "The unit in which the data values are measured (kg, pound, euro), expressed as a simple string, in cases where no additional information is available (in the legacy system) or needed (as in the case of broad agreement within the community of use [i.e., ISO country codes, currencies, etc. in SDMX])",
-                    "type": "string"
-                },
-                "cdif:uses": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/cdifConceptOrTermOrString"
-                    },
-                    "description": "Essentially the same as schema:propertyID. References the concept(s) this variable measures or represents -- and nothing else. A RepresentedVariable is NOT a legal value: that link is cdif:isDefinedBy_RepresentedVariable, which is reference-only and carries the no-duplication rule. The RepresentedVariable branch was removed 2026-09-25. It never widened what could be *written*, because cdifConceptOrTerm's first branch is already a sealed {@id} reference, so it only ever admitted an inline RepresentedVariable node -- which framing produced and nothing authored. Keeping it cost the property its single value type, made it a partial exception to the CDIF convention of disambiguating polymorphic DDI-CDI role names by target, and left it not type-compatible with canonical cdi:uses, which is valued by a Concept. The RepresentedVariable branch is not new behaviour: it is what the rest of CDIF already documents and enforces. description.md calls cdif:uses \"concepts (or, under the Data Structure profile, the RepresentedVariable)\"; agents.md describes the InstanceVariable as \"a pointer (via cdif:uses) into a richer RepresentedVariable\"; the six NoDuplicate*Shape rules in cdifDataStructure traverse cdif:uses to reach that RepresentedVariable; and RepresentedVariableMustBeInstantiatedShape requires the link to exist. Only this schema said Concepts-only, and it was the outlier -- documents conforming to those rules could not be expressed here. A bare {@id} always matched via cdifConceptOrTerm; the branch is needed for the embedded form, because framing inlines a node whose @id is defined in the same document. cdif:isDefinedBy_RepresentedVariable remains the way to say that this InstanceVariable DEFERS its represented-variable-level properties to that RepresentedVariable; it is reference-only and carries the exclusivity rule. The cost is that cdif:uses no longer has a single value type, so it is a partial exception to the CDIF convention of disambiguating polymorphic DDI-CDI role names by target, and no longer strictly type-compatible with canonical cdi:uses, which is valued by a Concept."
-                },
-                "cdif:isDefinedBy_RepresentedVariable": {
-                    "$ref": "#/$defs/ObjectReference",
-                    "description": "The RepresentedVariable this InstanceVariable instantiates. A reference only (@id, nothing else): the point of the link is that the represented-variable-level properties are defined once on the RepresentedVariable and NOT duplicated here, so an inline copy would defeat it. The equivalent link within a data structure is cdif:isDefinedBy_Variable on cdifDataStructureComponent -- a different name because it means something wider: it accepts an InstanceVariable as well (in DDI-CDI an InstanceVariable IS a RepresentedVariable), and accepts one inline, because a structure may define a variable that exists nowhere else. This property stays narrow: the RepresentedVariable an InstanceVariable instantiates, by reference."
-                },
-                "cdif:function": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/cdifConceptOrTermOrString"
-                    },
-                    "description": "Immutable characteristic of the variable such as geographic designator, weight, temporal designation, etc. (InstanceVariable.function)."
-                },
-                "cdif:platformType": {
-                    "$ref": "#/$defs/cdifConceptOrTermOrString",
-                    "description": "The application or technical system context in which the variable has been realized - typically a statistical processing package or processing environment (InstanceVariable.platformType)."
-                },
-                "cdif:source": {
-                    "anyOf": [
-                        {
-                            "type": "string"
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ],
-                    "description": "Reference capturing provenance information for this InstanceVariable (InstanceVariable.source)."
-                },
-                "cdif:isDescribedBy_StatisticsCollection": {
-                    "description": "The StatisticsCollection holding summary / category statistics for this InstanceVariable (direct JSON mapping of the DDI-CDI `InstanceVariable.isDescribedBy → StatisticsCollection` association). cdif: namespaced and target-suffixed because the DDI-CDI isDescribedBy association is polymorphic. This is the canonical CDIF path for **per-variable** statistics; dataset-scope aggregates (row count etc.) go under `Dataset.cdif:statistics` instead.",
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/StatisticsCollection"
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ]
-                },
-                "cdif:describedUnitOfMeasure": {
-                    "description": "The unit in which the data values are measured, expressed as a controlled-vocabulary entry (RepresentedVariable.describedUnitOfMeasure). For a plain-string unit, use cdif:simpleUnitOfMeasure instead.",
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ObjectReference",
-                            "description": "reference to a skos concept for the data type"
-                        },
-                        {
-                            "$ref": "#/$defs/DefinedTerm"
-                        },
-                        {
-                            "$ref": "#/$defs/Concept"
-                        }
-                    ]
-                },
-                "cdif:qualifies": {
-                    "$ref": "#/$defs/ObjectReference",
-                    "description": "reference to an instance variable defined for this dataset"
+                "@language": {
+                    "type": "string",
+                    "description": "BCP 47 language tag (e.g. en, en-GB, zh-Hant-TW).",
+                    "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
                 }
             },
-            "allOf": [
-                {
-                    "required": [
-                        "@type"
-                    ]
-                },
-                {
-                    "description": "Schema.org PropertyValue-based variableMeasured. Defines properties for a measured variable in a dataset, typed as schema:PropertyValue.",
-                    "type": "object",
-                    "properties": {
-                        "@type": {
-                            "description": "Must include schema:PropertyValue - a measured VALUE - or schema:PropertyValueSpecification - a SPECIFICATION of one, stating the permitted range, default or unit rather than an observed result. Protocol and method descriptions declare the latter, and pinning the array to PropertyValue alone left them no valid spelling. Additional type URIs may be included.",
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            },
-                            "contains": {
-                                "anyOf": [
-                                    {
-                                        "const": "schema:PropertyValue"
-                                    },
-                                    {
-                                        "const": "schema:PropertyValueSpecification"
-                                    }
-                                ]
-                            },
-                            "minItems": 1
-                        },
-                        "@id": {
-                            "type": "string"
-                        },
-                        "schema:name": {
-                            "type": "string",
-                            "description": "string label associated with the variable in the dataset serialization"
-                        },
-                        "schema:description": {
-                            "type": "string"
-                        },
-                        "schema:alternateName": {
-                            "type": "array",
-                            "items": {
-                                "type": "string",
-                                "description": "human intelligible name for variable that conveys semantics"
-                            }
-                        },
-                        "schema:measurementTechnique": {
-                            "anyOf": [
-                                {
-                                    "type": "string"
-                                },
-                                {
-                                    "$ref": "#/$defs/ObjectReference",
-                                    "description": "reference to a skos concept"
-                                },
-                                {
-                                    "$ref": "#/$defs/DefinedTerm"
-                                }
-                            ],
-                            "description": "Text description or URI specifying how values for the variable were obtained."
-                        },
-                        "schema:propertyID": {
-                            "type": "array",
-                            "items": {
-                                "anyOf": [
-                                    {
-                                        "type": "string"
-                                    },
-                                    {
-                                        "$ref": "#/$defs/ObjectReference"
-                                    },
-                                    {
-                                        "$ref": "#/$defs/DefinedTerm"
-                                    }
-                                ]
-                            },
-                            "description": "identifier or name for the property concept"
-                        },
-                        "schema:unitText": {
-                            "type": "string",
-                            "description": "unit of measurement as text"
-                        },
-                        "schema:unitCode": {
-                            "anyOf": [
-                                {
-                                    "type": "string"
-                                },
-                                {
-                                    "$ref": "#/$defs/ObjectReference"
-                                },
-                                {
-                                    "$ref": "#/$defs/DefinedTerm"
-                                }
-                            ],
-                            "description": "URI or code identifying the unit of measure"
-                        },
-                        "schema:minValue": {
-                            "type": "number",
-                            "description": "minimum numeric value in the dataset"
-                        },
-                        "schema:maxValue": {
-                            "type": "number",
-                            "description": "maximum numeric value in the dataset"
-                        },
-                        "schema:url": {
-                            "anyOf": [
-                                {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "description": "link to a web page useful for interpreting the variable"
-                                },
-                                {
-                                    "description": "Schema for a labeled link, a profile of schema.org/CreativeWork: a resolvable URL with an optional name and description. Optionally carries the DCAT relation surface (dcat:hadRole, dcterms:relation) for a link that expresses a typed relationship rather than a plain reference.\nThose two properties were a separate block, cdifDataType/cdifReference, which was an allOf of this schema plus exactly those two optional properties and nothing else -- its dcat:Relationship co-type mandate had already been removed because it made every labeled link unsatisfiable and broke every schema:license example that followed schema.org's own advice. Since both are optional, folding them in here changes no document's validity while removing a block and five levels of $defs/Reference indirection. cdifReference was retired 2026-09-23.",
-                                    "type": "object",
-                                    "properties": {
-                                        "@type": {
-                                            "description": "Either construct, or both. A labeled link is a schema:CreativeWork at a URL; a dcat:Relationship is DCAT's association class for a typed relation to another resource. A node may declare both -- CDIF's own relation examples do -- but NEITHER IS REQUIRED TO ACCOMPANY THE OTHER.\nThat is the whole point of the anyOf. Until 2026-09-08 this block's Relation half required contains: dcat:Relationship while the labeled-link half required contains: schema:CreativeWork, and under allOf both applied to every instance, so an ordinary labeled link was unsatisfiable. Of profile-core's licenses the 29 plain strings and 1 @id-reference passed while the 10 that followed schema.org's own recommendation -- \"use schema:CreativeWork to provide a label (name) for the license\" -- failed. 412782113 fixed that by deleting the dcat:Relationship mandate outright, which left the JSON Schema with no notion of dcat:Relationship at all while rules.shacl went on targeting it as a class. A pure DCAT relation then met a SHACL requirement with no schema counterpart. This anyOf restores the type to the schema WITHOUT restoring the conjunction.",
-                                            "default": [
-                                                "schema:CreativeWork"
-                                            ],
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1,
-                                            "anyOf": [
-                                                {
-                                                    "contains": {
-                                                        "const": "schema:CreativeWork"
-                                                    }
-                                                },
-                                                {
-                                                    "contains": {
-                                                        "const": "dcat:Relationship"
-                                                    }
-                                                }
-                                            ]
-                                        },
-                                        "schema:name": {
-                                            "type": "string"
-                                        },
-                                        "schema:description": {
-                                            "type": "string"
-                                        },
-                                        "schema:url": {
-                                            "type": "string",
-                                            "format": "uri"
-                                        },
-                                        "dcat:hadRole": {
-                                            "description": "Role of the related resource. Present only on a link that expresses a relationship; a plain labeled link such as a license omits it.\nDCAT's declared range is dcat:Role (dcat.ttl: rdfs:range dcat:Role, and dcat:Role rdfs:subClassOf skos:Concept), so the DCAT-native form is a node typed dcat:Role. That form was NOT accepted here before 2026-10-01: this property was cdifConceptOrTermOrString alone, which matches a bare string, a sealed @id reference, a schema:DefinedTerm or a skos:Concept -- none of which a dcat:Role-typed node satisfies, because JSON Schema does no subclass reasoning.\ndcat:Role is added as a branch rather than replacing the others, so the DCAT-native form becomes valid without invalidating anything already written. Note this leaves CDIF LOOSER than DCAT, deliberately: DCAT's range is dcat:Role alone, and CDIF also accepts a plain skos:Concept, a DefinedTerm, an @id reference and a string. That is the same both-forms stance taken on dcterms:relation, and it is a choice rather than an oversight -- do not read the extra branches as something not yet tightened.",
-                                            "anyOf": [
-                                                {
-                                                    "description": "A dcat:Role -- DCAT's declared range for dcat:hadRole. Defined inline rather than as its own building block because nothing else in the register needs it yet; dcat:hadRole's domain is owl:unionOf [prov:Attribution, dcat:Relationship], so promote it to a block if a qualified attribution ever needs the same shape.\ndcat:Role rdfs:subClassOf skos:Concept, so the skos:prefLabel / skos:inScheme furniture of a concept is permitted alongside; it is not required here because DCAT states no cardinality constraints on the class -- dcat.ttl declares no rdfs:subClassOf and no owl:Restriction on dcat:Relationship, and the \"mandatory\" wording in the DCAT-3 document is prose in the spec tables rather than an axiom in the vocabulary.",
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "@id": {
-                                                            "type": "string",
-                                                            "description": "IRI of the role concept, ideally from a controlled vocabulary."
-                                                        },
-                                                        "@type": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "type": "string"
-                                                            },
-                                                            "contains": {
-                                                                "const": "dcat:Role"
-                                                            },
-                                                            "minItems": 1
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "@type"
-                                                    ]
-                                                },
-                                                {
-                                                    "$ref": "#/$defs/cdifConceptOrTermOrString"
-                                                }
-                                            ]
-                                        },
-                                        "dcterms:relation": {
-                                            "description": "The related resource -- the DCAT canonical pointer to what is being related to, which is distinct from schema:url, the presentation URL of the link itself.\nAn @id reference is the RECOMMENDED form and a string is permitted, which is DCMI's own position: \"Recommended practice is to identify the related resource by means of a URI. If this is not possible or feasible, a string conforming to a formal identification system may be provided.\" DCMI declares no rdfs:range for this property, and of the 13 DCMI properties carrying an \"intended to be used with non-literal values\" restriction, this is deliberately not one. dcat.ttl does not re-declare or constrain it at all -- the only triple mentioning it in the whole DCAT vocabulary is `dcat:distribution rdfs:subPropertyOf dcterms:relation`.\nSo objectReference-only would be stricter than both DCAT and DCMI and would reject a form the specification sanctions. The anyOf matches how schema:additionalType is handled here: both forms valid, the object form used in examples and required only where a `contains` pins a specific value.\nIt was string-only until 2026-10-01, which rejected the @id form outright. Reported from outside by a PSDI validator taking a things-not-strings approach (profile-core#16): their DCAT catalogue mirrors the DCAT-3 spec examples and wrote {\"@id\": ...}, which failed both layers -- while CDIF's own documented URI serialization policy (agents.md) says URI values SHOULD be {\"@id\": ...}. The register required the one form its own policy argues against.",
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/$defs/ObjectReference"
-                                                },
-                                                {
-                                                    "type": "string",
-                                                    "format": "uri"
-                                                }
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "@type"
-                                    ],
-                                    "allOf": [
-                                        {
-                                            "if": {
-                                                "required": [
-                                                    "@type"
-                                                ],
-                                                "properties": {
-                                                    "@type": {
-                                                        "contains": {
-                                                            "const": "schema:CreativeWork"
-                                                        }
-                                                    }
-                                                }
-                                            },
-                                            "then": {
-                                                "required": [
-                                                    "schema:url"
-                                                ]
-                                            }
-                                        }
-                                    ]
-                                }
-                            ]
-                        }
-                    },
-                    "required": [
-                        "@type",
-                        "schema:name"
-                    ]
-                },
-                {
-                    "if": {
-                        "required": [
-                            "cdif:isDefinedBy_RepresentedVariable"
-                        ]
-                    },
-                    "then": {
-                        "properties": {
-                            "cdi:takesSubstantiveValuesFrom": false,
-                            "cdi:takesSentinelValuesFrom": false,
-                            "cdif:hasIntendedDataType": false,
-                            "cdif:describedUnitOfMeasure": false,
-                            "cdif:unitOfMeasureKind": false,
-                            "cdi:measures": false,
-                            "cdif:externalDefinition": false,
-                            "cdif:uses_Concept": false,
-                            "cdif:definition": false
-                        },
-                        "description": "When cdif:isDefinedBy_RepresentedVariable is present, the represented-variable-level properties live on that RepresentedVariable and may not be declared inline on the InstanceVariable."
-                    }
-                }
-            ]
+            "required": [
+                "@value",
+                "@language"
+            ],
+            "additionalProperties": false
         },
         "CdifPhysicalMapping": {
             "title": "Physical Mapping Type",
@@ -1193,7 +887,7 @@
             ]
         },
         "Identifier": {
-            "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. The JSON Schema implementation permits the property value\nto be EITHER a plain string (interpreted as the bare identifier value) OR a\nfull schema:PropertyValue object (with explicit @type, propertyID, value).\nConsumers should accept either form.\n",
+            "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. This block is the schema:PropertyValue object: @type and\nschema:value or schema:url are required. A plain string is accepted only where\nthe using schema adds its own string branch, as cdifCore does for the\nDataset's schema:identifier (review IG-1.5-schemaIdentifier).\n",
             "type": "object",
             "properties": {
                 "@type": {
@@ -1535,166 +1229,211 @@
                 }
             ]
         },
-        "Statistics": {
-            "title": "Statistics",
-            "description": "A named bundle of one or more Statistic value objects for an instance variable, optionally weighted, optionally broken down by Category.",
+        "VariableMeasured": {
+            "description": "Schema.org PropertyValue-based variableMeasured. Defines properties for a measured variable in a dataset, typed as schema:PropertyValue.",
             "type": "object",
             "properties": {
-                "@id": {
-                    "type": "string",
-                    "description": "Identifier for this Statistics node."
-                },
                 "@type": {
+                    "description": "Must include schema:PropertyValue - a measured VALUE - or schema:PropertyValueSpecification - a SPECIFICATION of one, stating the permitted range, default or unit rather than an observed result. Protocol and method descriptions declare the latter, and pinning the array to PropertyValue alone left them no valid spelling. Additional type URIs may be included.",
                     "type": "array",
                     "items": {
                         "type": "string"
                     },
                     "contains": {
-                        "const": "cdi:Statistics"
-                    },
-                    "minItems": 1
-                },
-                "cdif:typeOfStatistic": {
-                    "$ref": "#/$defs/cdifConceptOrTermOrString",
-                    "description": "Controlled-vocabulary entry naming the kind of statistic — e.g. mean, median, count, sum, stdDev."
-                },
-                "cdi:statistic": {
-                    "type": "array",
-                    "description": "Ordered list of Statistic value objects carried by this bundle. Order is significant — consumers MAY rely on array position.",
-                    "items": {
-                        "title": "Statistic",
-                        "description": "DDI-CDI Statistic dataType — a single computed value (mean, count, median, etc.). A value object with no identity; appears inline inside a cdi:statistic array.",
-                        "type": "object",
-                        "properties": {
-                            "cdi:computationBase": {
-                                "type": "string",
-                                "enum": [
-                                    "MissingOnly",
-                                    "Total",
-                                    "ValidOnly"
-                                ],
-                                "description": "The cases included in determining the statistic — Total (all cases, valid and missing), ValidOnly (valid values only), MissingOnly (invalid cases only)."
-                            },
-                            "cdi:content": {
-                                "type": "number",
-                                "description": "The value of the statistic expressed as a real number."
-                            },
-                            "cdi:isWeighted": {
-                                "type": "boolean",
-                                "default": false,
-                                "description": "True if the statistic was computed using a weighting variable."
-                            },
-                            "cdi:typeOfNumericValue": {
-                                "type": "string",
-                                "description": "The type of numeric value carried in cdi:content — decimal, float, or double."
-                            }
-                        }
-                    },
-                    "minItems": 1
-                },
-                "cdi:hasWeight": {
-                    "description": "The InstanceVariable whose values were used as weights when computing the Statistic entries (inline cdifInstanceVariable node or an @id-reference).",
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/CdifInstanceVariable"
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ]
-                },
-                "cdif:appliesTo": {
-                    "type": "array",
-                    "description": "CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarizes — the per-bundle \"what these numbers describe\" link. Used **only** when this Statistics bundle sits inside a StatisticsCollection that indexes more than one variable, to disambiguate which variable each bundle describes. It MUST NOT appear on a Statistics bundle attached at Dataset level via `cdif:statistics`; per-variable stats belong under `schema:variableMeasured[i].cdif:isDescribedBy_StatisticsCollection` (the direct JSON mapping of the DDI-CDI `InstanceVariable.isDescribedBy` association).",
-                    "items": {
                         "anyOf": [
                             {
-                                "$ref": "#/$defs/CdifInstanceVariable"
+                                "const": "schema:PropertyValue"
                             },
                             {
-                                "$ref": "#/$defs/ObjectReference"
+                                "const": "schema:PropertyValueSpecification"
                             }
                         ]
                     },
                     "minItems": 1
                 },
-                "cdif:has_CategoryStatistics": {
+                "@id": {
+                    "type": "string"
+                },
+                "schema:name": {
+                    "type": "string",
+                    "description": "string label associated with the variable in the dataset serialization"
+                },
+                "schema:description": {
+                    "type": "string"
+                },
+                "schema:alternateName": {
                     "type": "array",
-                    "description": "CategoryStatistics entries breaking this Statistics bundle down by Category. cdif: namespaced and target-suffixed because the DDI-CDI cdi:has association is polymorphic.",
                     "items": {
-                        "$ref": "#/$defs/CategoryStatistics"
+                        "type": "string",
+                        "description": "human intelligible name for variable that conveys semantics"
                     }
-                }
-            },
-            "required": [
-                "@type",
-                "cdi:statistic"
-            ]
-        },
-        "StatisticsCollection": {
-            "title": "StatisticsCollection",
-            "description": "Groups one or more Statistics nodes for an instance variable. A typical use is a dataset-level collection holding row-count / mean / stddev Statistics for each measured variable.",
-            "type": "object",
-            "properties": {
-                "@id": {
-                    "type": "string",
-                    "description": "Identifier for this StatisticsCollection node."
                 },
-                "@type": {
+                "schema:measurementTechnique": {
+                    "$ref": "#/$defs/cdifConceptOrTermOrString",
+                    "description": "Text description or URI specifying how values for the variable were obtained. A string, an object reference, a schema:DefinedTerm or an inline skos:Concept, the shared cdifConceptOrTermOrString union used for the dataset-level property; until 2026-12-01 this hand-written anyOf omitted skos:Concept (review K6)."
+                },
+                "schema:propertyID": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "$ref": "#/$defs/ObjectReference"
+                            },
+                            {
+                                "$ref": "#/$defs/DefinedTerm"
+                            }
+                        ]
                     },
-                    "contains": {
-                        "const": "cdi:StatisticsCollection"
-                    },
-                    "minItems": 1
+                    "description": "identifier or name for the property concept"
                 },
-                "cdi:hasWeight": {
-                    "description": "The InstanceVariable whose values were used as weights (inline cdifInstanceVariable node or an @id-reference).",
+                "schema:unitText": {
+                    "type": "string",
+                    "description": "Unit of measurement as text. On a variable typed both schema:PropertyValue and cdi:InstanceVariable, schema:unitText / schema:unitCode are the unit properties, and cdif:simpleUnitOfMeasure may also appear; a RepresentedVariable, or an InstanceVariable that is not also a PropertyValue, uses simpleUnitOfMeasure instead (review F3)."
+                },
+                "schema:unitCode": {
                     "anyOf": [
                         {
-                            "$ref": "#/$defs/CdifInstanceVariable"
+                            "type": "string"
                         },
                         {
                             "$ref": "#/$defs/ObjectReference"
+                        },
+                        {
+                            "$ref": "#/$defs/DefinedTerm"
+                        }
+                    ],
+                    "description": "URI or code identifying the unit of measure"
+                },
+                "schema:minValue": {
+                    "type": "number",
+                    "description": "minimum numeric value in the dataset"
+                },
+                "schema:maxValue": {
+                    "type": "number",
+                    "description": "maximum numeric value in the dataset"
+                },
+                "schema:url": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "link to a web page useful for interpreting the variable"
+                        },
+                        {
+                            "description": "Schema for a labeled link, a profile of schema.org/CreativeWork: a resolvable URL with an optional name and description. Optionally carries the DCAT relation surface (dcat:hadRole, dcterms:relation) for a link that expresses a typed relationship rather than a plain reference.\nThose two properties were a separate block, cdifDataType/cdifReference, which was an allOf of this schema plus exactly those two optional properties and nothing else -- its dcat:Relationship co-type mandate had already been removed because it made every labeled link unsatisfiable and broke every schema:license example that followed schema.org's own advice. Since both are optional, folding them in here changes no document's validity while removing a block and five levels of $defs/Reference indirection. cdifReference was retired 2026-09-23.",
+                            "type": "object",
+                            "properties": {
+                                "@type": {
+                                    "description": "Either construct, or both. A labeled link is a schema:CreativeWork at a URL; a dcat:Relationship is DCAT's association class for a typed relation to another resource. A node may declare both -- CDIF's own relation examples do -- but NEITHER IS REQUIRED TO ACCOMPANY THE OTHER.\nThat is the whole point of the anyOf. Until 2026-09-08 this block's Relation half required contains: dcat:Relationship while the labeled-link half required contains: schema:CreativeWork, and under allOf both applied to every instance, so an ordinary labeled link was unsatisfiable. Of profile-core's licenses the 29 plain strings and 1 @id-reference passed while the 10 that followed schema.org's own recommendation -- \"use schema:CreativeWork to provide a label (name) for the license\" -- failed. 412782113 fixed that by deleting the dcat:Relationship mandate outright, which left the JSON Schema with no notion of dcat:Relationship at all while rules.shacl went on targeting it as a class. A pure DCAT relation then met a SHACL requirement with no schema counterpart. This anyOf restores the type to the schema WITHOUT restoring the conjunction.",
+                                    "default": [
+                                        "schema:CreativeWork"
+                                    ],
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "minItems": 1,
+                                    "anyOf": [
+                                        {
+                                            "contains": {
+                                                "const": "schema:CreativeWork"
+                                            }
+                                        },
+                                        {
+                                            "contains": {
+                                                "const": "dcat:Relationship"
+                                            }
+                                        }
+                                    ]
+                                },
+                                "schema:name": {
+                                    "type": "string"
+                                },
+                                "schema:description": {
+                                    "type": "string"
+                                },
+                                "schema:url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                },
+                                "dcat:hadRole": {
+                                    "description": "Role of the related resource. Present only on a link that expresses a relationship; a plain labeled link such as a license omits it.\nDCAT's declared range is dcat:Role (dcat.ttl: rdfs:range dcat:Role, and dcat:Role rdfs:subClassOf skos:Concept), so the DCAT-native form is a node typed dcat:Role. That form was NOT accepted here before 2026-10-01: this property was cdifConceptOrTermOrString alone, which matches a bare string, a sealed @id reference, a schema:DefinedTerm or a skos:Concept -- none of which a dcat:Role-typed node satisfies, because JSON Schema does no subclass reasoning.\ndcat:Role is added as a branch rather than replacing the others, so the DCAT-native form becomes valid without invalidating anything already written. Note this leaves CDIF LOOSER than DCAT, deliberately: DCAT's range is dcat:Role alone, and CDIF also accepts a plain skos:Concept, a DefinedTerm, an @id reference and a string. That is the same both-forms stance taken on dcterms:relation, and it is a choice rather than an oversight -- do not read the extra branches as something not yet tightened.",
+                                    "anyOf": [
+                                        {
+                                            "description": "A dcat:Role -- DCAT's declared range for dcat:hadRole. Defined inline rather than as its own building block because nothing else in the register needs it yet; dcat:hadRole's domain is owl:unionOf [prov:Attribution, dcat:Relationship], so promote it to a block if a qualified attribution ever needs the same shape.\ndcat:Role rdfs:subClassOf skos:Concept, so the skos:prefLabel / skos:inScheme furniture of a concept is permitted alongside; it is not required here because DCAT states no cardinality constraints on the class -- dcat.ttl declares no rdfs:subClassOf and no owl:Restriction on dcat:Relationship, and the \"mandatory\" wording in the DCAT-3 document is prose in the spec tables rather than an axiom in the vocabulary.",
+                                            "type": "object",
+                                            "properties": {
+                                                "@id": {
+                                                    "type": "string",
+                                                    "description": "IRI of the role concept, ideally from a controlled vocabulary."
+                                                },
+                                                "@type": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "contains": {
+                                                        "const": "dcat:Role"
+                                                    },
+                                                    "minItems": 1
+                                                }
+                                            },
+                                            "required": [
+                                                "@type"
+                                            ]
+                                        },
+                                        {
+                                            "$ref": "#/$defs/cdifConceptOrTermOrString"
+                                        }
+                                    ]
+                                },
+                                "dcterms:relation": {
+                                    "description": "The related resource -- the DCAT canonical pointer to what is being related to, which is distinct from schema:url, the presentation URL of the link itself.\nAn @id reference is the RECOMMENDED form and a string is permitted, which is DCMI's own position: \"Recommended practice is to identify the related resource by means of a URI. If this is not possible or feasible, a string conforming to a formal identification system may be provided.\" DCMI declares no rdfs:range for this property, and of the 13 DCMI properties carrying an \"intended to be used with non-literal values\" restriction, this is deliberately not one. dcat.ttl does not re-declare or constrain it at all -- the only triple mentioning it in the whole DCAT vocabulary is `dcat:distribution rdfs:subPropertyOf dcterms:relation`.\nSo objectReference-only would be stricter than both DCAT and DCMI and would reject a form the specification sanctions. The anyOf matches how schema:additionalType is handled here: both forms valid, the object form used in examples and required only where a `contains` pins a specific value.\nIt was string-only until 2026-10-01, which rejected the @id form outright. Reported from outside by a PSDI validator taking a things-not-strings approach (profile-core#16): their DCAT catalogue mirrors the DCAT-3 spec examples and wrote {\"@id\": ...}, which failed both layers -- while CDIF's own documented URI serialization policy (agents.md) says URI values SHOULD be {\"@id\": ...}. The register required the one form its own policy argues against.",
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/ObjectReference"
+                                        },
+                                        {
+                                            "type": "string",
+                                            "format": "uri"
+                                        }
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "@type"
+                            ],
+                            "allOf": [
+                                {
+                                    "if": {
+                                        "required": [
+                                            "@type"
+                                        ],
+                                        "properties": {
+                                            "@type": {
+                                                "contains": {
+                                                    "const": "schema:CreativeWork"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "then": {
+                                        "required": [
+                                            "schema:url"
+                                        ]
+                                    }
+                                }
+                            ]
                         }
                     ]
-                },
-                "cdif:has_Statistics": {
-                    "type": "array",
-                    "description": "Statistics nodes carried by this collection (inline or @id-ref). cdif: namespaced and target-suffixed because the DDI-CDI cdi:has association is polymorphic.",
-                    "items": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/Statistics"
-                            },
-                            {
-                                "$ref": "#/$defs/ObjectReference"
-                            }
-                        ]
-                    },
-                    "minItems": 1
-                },
-                "cdif:indexedBy": {
-                    "type": "array",
-                    "description": "CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) the contained Statistics index — the collection-level coordinate space. Marks the collection as per-variable-scoped: a StatisticsCollection carrying `cdif:indexedBy` MUST be attached via `schema:variableMeasured[i].cdif:isDescribedBy_StatisticsCollection` on one of the indexed variables, NOT at Dataset level via `cdif:statistics` (which is reserved for genuinely dataset-scope aggregates like row count).",
-                    "items": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/CdifInstanceVariable"
-                            },
-                            {
-                                "$ref": "#/$defs/ObjectReference"
-                            }
-                        ]
-                    },
-                    "minItems": 1
                 }
             },
             "required": [
                 "@type",
-                "cdif:has_Statistics"
+                "schema:name"
             ]
         },
         "calendarInstant_type": {
@@ -1778,8 +1517,16 @@
                             "minItems": 1
                         },
                         "time:hasTRS": {
-                            "type": "string",
-                            "description": "identifier for a temporal reference system; default is million years before present as a decimal number",
+                            "description": "identifier for a temporal reference system, as a URI string or an object reference ({\"@id\": ...}), matching the SHACL rule and the guide (review IG-1.2-hasTRS); default is million years before present as a decimal number",
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uri"
+                                },
+                                {
+                                    "$ref": "#/$defs/ObjectReference"
+                                }
+                            ],
                             "default": "http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime"
                         },
                         "time:numericPosition": {

@@ -460,7 +460,7 @@
             ]
         },
         "Identifier": {
-            "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. The JSON Schema implementation permits the property value\nto be EITHER a plain string (interpreted as the bare identifier value) OR a\nfull schema:PropertyValue object (with explicit @type, propertyID, value).\nConsumers should accept either form.\n",
+            "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. This block is the schema:PropertyValue object: @type and\nschema:value or schema:url are required. A plain string is accepted only where\nthe using schema adds its own string branch, as cdifCore does for the\nDataset's schema:identifier (review IG-1.5-schemaIdentifier).\n",
             "type": "object",
             "properties": {
                 "@type": {
@@ -1068,8 +1068,16 @@
                             "minItems": 1
                         },
                         "time:hasTRS": {
-                            "type": "string",
-                            "description": "identifier for a temporal reference system; default is million years before present as a decimal number",
+                            "description": "identifier for a temporal reference system, as a URI string or an object reference ({\"@id\": ...}), matching the SHACL rule and the guide (review IG-1.2-hasTRS); default is million years before present as a decimal number",
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uri"
+                                },
+                                {
+                                    "$ref": "#/$defs/ObjectReference"
+                                }
+                            ],
                             "default": "http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime"
                         },
                         "time:numericPosition": {

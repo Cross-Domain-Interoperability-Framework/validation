@@ -247,7 +247,7 @@
                         },
                         "cdif:qualifies": {
                             "type": "array",
-                            "description": "The data structure components whose observations this attribute qualifies. Any component except another AttributeComponent, inline or by @id reference.",
+                            "description": "The data structure components whose observations this attribute qualifies. Any component except another AttributeComponent, inline or by @id reference. Within a structure this governs; an InstanceVariable's own cdif:qualifies is for Data Description records with no structure, and should agree with it (review G5).",
                             "items": {
                                 "anyOf": [
                                     {
@@ -279,14 +279,13 @@
                 }
             ]
         },
-        "CategoryStatistics": {
-            "title": "CategoryStatistics",
-            "description": "Statistics for a specific Category of an instance variable within a data set.",
+        "CdifCodelistConcept": {
+            "description": "A SKOS Concept constrained for CDIF codelist use. Must be typed skos:Concept and have a resolvable @id, skos:inScheme, skos:notation, and skos:prefLabel. Because JSON-LD is an open-world implementation, any other skos properties may be included.",
             "type": "object",
             "properties": {
                 "@id": {
                     "type": "string",
-                    "description": "Identifier for this CategoryStatistics node."
+                    "description": "Globally unique, resolvable URI for this concept."
                 },
                 "@type": {
                     "type": "array",
@@ -294,131 +293,10 @@
                         "type": "string"
                     },
                     "contains": {
-                        "const": "cdi:CategoryStatistics"
+                        "const": "skos:Concept"
                     },
-                    "minItems": 1
-                },
-                "cdi:for": {
-                    "description": "The Category this CategoryStatistics is for (inline Category node or an @id-reference).",
-                    "anyOf": [
-                        {
-                            "title": "Category",
-                            "description": "Minimal Category shape used as a CategoryStatistics target. CDIF simplifies the DDI-CDI InternationalString / LabelForDisplay / ObjectName valued properties to plain strings carried under the cdif: namespace. A full CDIF treatment of categories lives in cdifEnumerationDomain / SKOS Concept.",
-                            "type": "object",
-                            "properties": {
-                                "@id": {
-                                    "type": "string"
-                                },
-                                "@type": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "contains": {
-                                        "const": "cdi:Category"
-                                    },
-                                    "minItems": 1
-                                },
-                                "cdif:name": {
-                                    "anyOf": [
-                                        {
-                                            "type": "string"
-                                        },
-                                        {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        }
-                                    ],
-                                    "description": "Human-understandable name(s). CDIF-simplified from DDI-CDI Category.name (ObjectName) to plain strings."
-                                },
-                                "cdif:descriptiveText": {
-                                    "type": "string",
-                                    "description": "Short natural-language account of the category. CDIF-simplified from DDI-CDI Category.descriptiveText (InternationalString)."
-                                },
-                                "cdif:definition": {
-                                    "type": "string",
-                                    "description": "Natural-language definition of the category. CDIF-simplified from DDI-CDI Category.definition (InternationalString)."
-                                },
-                                "cdif:displayLabel": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "description": "Human-readable display label(s). CDIF-simplified from DDI-CDI Category.displayLabel (LabelForDisplay)."
-                                }
-                            }
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ]
-                },
-                "cdif:typeOfStatistic": {
-                    "$ref": "#/$defs/cdifConceptOrTermOrString",
-                    "description": "Controlled-vocabulary entry naming the kind of statistic."
-                },
-                "cdi:statistic": {
-                    "type": "array",
-                    "description": "Per-category Statistic value objects.",
-                    "items": {
-                        "title": "Statistic",
-                        "description": "DDI-CDI Statistic dataType — a single computed value (mean, count, median, etc.). A value object with no identity; appears inline inside a cdi:statistic array.",
-                        "type": "object",
-                        "properties": {
-                            "cdi:computationBase": {
-                                "type": "string",
-                                "enum": [
-                                    "MissingOnly",
-                                    "Total",
-                                    "ValidOnly"
-                                ],
-                                "description": "The cases included in determining the statistic — Total (all cases, valid and missing), ValidOnly (valid values only), MissingOnly (invalid cases only)."
-                            },
-                            "cdi:content": {
-                                "type": "number",
-                                "description": "The value of the statistic expressed as a real number."
-                            },
-                            "cdi:isWeighted": {
-                                "type": "boolean",
-                                "default": false,
-                                "description": "True if the statistic was computed using a weighting variable."
-                            },
-                            "cdi:typeOfNumericValue": {
-                                "type": "string",
-                                "description": "The type of numeric value carried in cdi:content — decimal, float, or double."
-                            }
-                        }
-                    },
-                    "minItems": 1
-                },
-                "cdi:hasWeight": {
-                    "description": "The InstanceVariable whose values were used as weights (inline cdifInstanceVariable node or an @id-reference).",
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/CdifInstanceVariable"
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ]
-                }
-            },
-            "required": [
-                "@type",
-                "cdi:for",
-                "cdi:statistic"
-            ]
-        },
-        "CdifCodelistConcept": {
-            "description": "A SKOS Concept constrained for CDIF codelist use. Must have a resolvable @id, skos:inScheme, skos:notation, and skos:prefLabel. Because JSON-LD is an open-world implementation, any other skos properties may be included.",
-            "type": "object",
-            "properties": {
-                "@id": {
-                    "type": "string",
-                    "description": "Globally unique, resolvable URI for this concept."
+                    "minItems": 1,
+                    "description": "Must include skos:Concept. Required (review G2, 2026-12-01), as the scheme's skos:ConceptScheme is; until then an untyped concept validated."
                 },
                 "skos:inScheme": {
                     "description": "The concept scheme this concept belongs to. Required for CDIF codelist concepts.",
@@ -429,7 +307,21 @@
                 },
                 "skos:prefLabel": {
                     "description": "Preferred lexical label for this concept. A single string,\na single language-tagged value, or an array of language-tagged values.\nEach language should appear at most once.\n\n**Uniqueness rule.** Each language should appear at most once in the\nset of prefLabel values. Two prefLabel values with duplicate `@language`\ntags are non-conformant. Consumers may reject or arbitrarily pick one.\n\n**Relationship to skos:altLabel.** Alternate labels (acronyms,\nspelling variants, obsolete names) go on `skos:altLabel`, NOT on\n`prefLabel`. A concept has exactly one preferred label per language.\n",
-                    "type": "string"
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "$ref": "#/$defs/CdifCodelist_LanguageTaggedValue"
+                        },
+                        {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "$ref": "#/$defs/CdifCodelist_LanguageTaggedValue"
+                            }
+                        }
+                    ]
                 },
                 "skos:notation": {
                     "description": "Classification code for this concept within a scheme.",
@@ -472,252 +364,31 @@
             },
             "required": [
                 "@id",
+                "@type",
                 "skos:inScheme",
                 "skos:prefLabel",
                 "skos:notation"
             ]
         },
-        "CdifInstanceVariable": {
-            "title": "CDIF Instance Variable",
+        "CdifCodelist_LanguageTaggedValue": {
             "type": "object",
+            "description": "An RDF literal value with a language tag, serialized as a JSON-LD value object.",
             "properties": {
-                "@type": {
-                    "type": "array",
-                    "description": "Must include cdi:InstanceVariable. As a schema:variableMeasured item it also carries schema:PropertyValue, or schema:PropertyValueSpecification when it describes a specification (a permitted range, default or unit) rather than measured values; the variableMeasured block checks that half. Additional types may be included.",
-                    "items": {
-                        "type": "string"
-                    },
-                    "contains": {
-                        "const": "cdi:InstanceVariable"
-                    }
-                },
-                "cdif:physicalDataType": {
-                    "$ref": "#/$defs/cdifConceptOrTermOrString",
-                    "description": "identifier or name for the data type concept. Optional, but recommended."
-                },
-                "cdif:role": {
+                "@value": {
                     "type": "string",
-                    "enum": [
-                        "UnitIdentifier",
-                        "Measure",
-                        "Attribute",
-                        "Dimension",
-                        "Descriptor",
-                        "ReferenceVariable"
-                    ],
-                    "description": "Specifies the role this variable plays in a data structure. UnitIdentifier names the unit a row describes; Measure holds observed/derived values; Attribute qualifies an observation; Dimension addresses a cell in a multi-dimensional cube; Descriptor names the variable that a Reference column records values for (long format); ReferenceVariable holds those recorded values."
+                    "description": "The text content."
                 },
-                "cdif:simpleUnitOfMeasure": {
-                    "description": "The unit in which the data values are measured (kg, pound, euro), expressed as a simple string, in cases where no additional information is available (in the legacy system) or needed (as in the case of broad agreement within the community of use [i.e., ISO country codes, currencies, etc. in SDMX])",
-                    "type": "string"
-                },
-                "cdif:uses": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/cdifConceptOrTermOrString"
-                    },
-                    "description": "Essentially the same as schema:propertyID. References the concept(s) this variable measures or represents -- and nothing else. A RepresentedVariable is NOT a legal value: that link is cdif:isDefinedBy_RepresentedVariable, which is reference-only and carries the no-duplication rule. The RepresentedVariable branch was removed 2026-09-25. It never widened what could be *written*, because cdifConceptOrTerm's first branch is already a sealed {@id} reference, so it only ever admitted an inline RepresentedVariable node -- which framing produced and nothing authored. Keeping it cost the property its single value type, made it a partial exception to the CDIF convention of disambiguating polymorphic DDI-CDI role names by target, and left it not type-compatible with canonical cdi:uses, which is valued by a Concept. The RepresentedVariable branch is not new behaviour: it is what the rest of CDIF already documents and enforces. description.md calls cdif:uses \"concepts (or, under the Data Structure profile, the RepresentedVariable)\"; agents.md describes the InstanceVariable as \"a pointer (via cdif:uses) into a richer RepresentedVariable\"; the six NoDuplicate*Shape rules in cdifDataStructure traverse cdif:uses to reach that RepresentedVariable; and RepresentedVariableMustBeInstantiatedShape requires the link to exist. Only this schema said Concepts-only, and it was the outlier -- documents conforming to those rules could not be expressed here. A bare {@id} always matched via cdifConceptOrTerm; the branch is needed for the embedded form, because framing inlines a node whose @id is defined in the same document. cdif:isDefinedBy_RepresentedVariable remains the way to say that this InstanceVariable DEFERS its represented-variable-level properties to that RepresentedVariable; it is reference-only and carries the exclusivity rule. The cost is that cdif:uses no longer has a single value type, so it is a partial exception to the CDIF convention of disambiguating polymorphic DDI-CDI role names by target, and no longer strictly type-compatible with canonical cdi:uses, which is valued by a Concept."
-                },
-                "cdif:isDefinedBy_RepresentedVariable": {
-                    "$ref": "#/$defs/ObjectReference",
-                    "description": "The RepresentedVariable this InstanceVariable instantiates. A reference only (@id, nothing else): the point of the link is that the represented-variable-level properties are defined once on the RepresentedVariable and NOT duplicated here, so an inline copy would defeat it. The equivalent link within a data structure is cdif:isDefinedBy_Variable on cdifDataStructureComponent -- a different name because it means something wider: it accepts an InstanceVariable as well (in DDI-CDI an InstanceVariable IS a RepresentedVariable), and accepts one inline, because a structure may define a variable that exists nowhere else. This property stays narrow: the RepresentedVariable an InstanceVariable instantiates, by reference."
-                },
-                "cdif:function": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/cdifConceptOrTermOrString"
-                    },
-                    "description": "Immutable characteristic of the variable such as geographic designator, weight, temporal designation, etc. (InstanceVariable.function)."
-                },
-                "cdif:platformType": {
-                    "$ref": "#/$defs/cdifConceptOrTermOrString",
-                    "description": "The application or technical system context in which the variable has been realized - typically a statistical processing package or processing environment (InstanceVariable.platformType)."
-                },
-                "cdif:source": {
-                    "anyOf": [
-                        {
-                            "type": "string"
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ],
-                    "description": "Reference capturing provenance information for this InstanceVariable (InstanceVariable.source)."
-                },
-                "cdif:isDescribedBy_StatisticsCollection": {
-                    "description": "The StatisticsCollection holding summary / category statistics for this InstanceVariable (direct JSON mapping of the DDI-CDI `InstanceVariable.isDescribedBy → StatisticsCollection` association). cdif: namespaced and target-suffixed because the DDI-CDI isDescribedBy association is polymorphic. This is the canonical CDIF path for **per-variable** statistics; dataset-scope aggregates (row count etc.) go under `Dataset.cdif:statistics` instead.",
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/StatisticsCollection"
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ]
-                },
-                "cdif:describedUnitOfMeasure": {
-                    "description": "The unit in which the data values are measured, expressed as a controlled-vocabulary entry (RepresentedVariable.describedUnitOfMeasure). For a plain-string unit, use cdif:simpleUnitOfMeasure instead.",
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ObjectReference",
-                            "description": "reference to a skos concept for the data type"
-                        },
-                        {
-                            "$ref": "#/$defs/DefinedTerm"
-                        },
-                        {
-                            "$ref": "#/$defs/Concept"
-                        }
-                    ]
-                },
-                "cdif:qualifies": {
-                    "$ref": "#/$defs/ObjectReference",
-                    "description": "reference to an instance variable defined for this dataset"
+                "@language": {
+                    "type": "string",
+                    "description": "BCP 47 language tag (e.g. en, en-GB, zh-Hant-TW).",
+                    "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
                 }
             },
-            "allOf": [
-                {
-                    "required": [
-                        "@type"
-                    ]
-                },
-                {
-                    "description": "Schema.org PropertyValue-based variableMeasured. Defines properties for a measured variable in a dataset, typed as schema:PropertyValue.",
-                    "type": "object",
-                    "properties": {
-                        "@type": {
-                            "description": "Must include schema:PropertyValue - a measured VALUE - or schema:PropertyValueSpecification - a SPECIFICATION of one, stating the permitted range, default or unit rather than an observed result. Protocol and method descriptions declare the latter, and pinning the array to PropertyValue alone left them no valid spelling. Additional type URIs may be included.",
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            },
-                            "contains": {
-                                "anyOf": [
-                                    {
-                                        "const": "schema:PropertyValue"
-                                    },
-                                    {
-                                        "const": "schema:PropertyValueSpecification"
-                                    }
-                                ]
-                            },
-                            "minItems": 1
-                        },
-                        "@id": {
-                            "type": "string"
-                        },
-                        "schema:name": {
-                            "type": "string",
-                            "description": "string label associated with the variable in the dataset serialization"
-                        },
-                        "schema:description": {
-                            "type": "string"
-                        },
-                        "schema:alternateName": {
-                            "type": "array",
-                            "items": {
-                                "type": "string",
-                                "description": "human intelligible name for variable that conveys semantics"
-                            }
-                        },
-                        "schema:measurementTechnique": {
-                            "anyOf": [
-                                {
-                                    "type": "string"
-                                },
-                                {
-                                    "$ref": "#/$defs/ObjectReference",
-                                    "description": "reference to a skos concept"
-                                },
-                                {
-                                    "$ref": "#/$defs/DefinedTerm"
-                                }
-                            ],
-                            "description": "Text description or URI specifying how values for the variable were obtained."
-                        },
-                        "schema:propertyID": {
-                            "type": "array",
-                            "items": {
-                                "anyOf": [
-                                    {
-                                        "type": "string"
-                                    },
-                                    {
-                                        "$ref": "#/$defs/ObjectReference"
-                                    },
-                                    {
-                                        "$ref": "#/$defs/DefinedTerm"
-                                    }
-                                ]
-                            },
-                            "description": "identifier or name for the property concept"
-                        },
-                        "schema:unitText": {
-                            "type": "string",
-                            "description": "unit of measurement as text"
-                        },
-                        "schema:unitCode": {
-                            "anyOf": [
-                                {
-                                    "type": "string"
-                                },
-                                {
-                                    "$ref": "#/$defs/ObjectReference"
-                                },
-                                {
-                                    "$ref": "#/$defs/DefinedTerm"
-                                }
-                            ],
-                            "description": "URI or code identifying the unit of measure"
-                        },
-                        "schema:minValue": {
-                            "type": "number",
-                            "description": "minimum numeric value in the dataset"
-                        },
-                        "schema:maxValue": {
-                            "type": "number",
-                            "description": "maximum numeric value in the dataset"
-                        },
-                        "schema:url": {
-                            "anyOf": [
-                                {
-                                    "type": "string",
-                                    "format": "uri",
-                                    "description": "link to a web page useful for interpreting the variable"
-                                },
-                                {
-                                    "$ref": "#/$defs/Reference"
-                                }
-                            ]
-                        }
-                    },
-                    "required": [
-                        "@type",
-                        "schema:name"
-                    ]
-                },
-                {
-                    "if": {
-                        "required": [
-                            "cdif:isDefinedBy_RepresentedVariable"
-                        ]
-                    },
-                    "then": {
-                        "properties": {
-                            "cdi:takesSubstantiveValuesFrom": false,
-                            "cdi:takesSentinelValuesFrom": false,
-                            "cdif:hasIntendedDataType": false,
-                            "cdif:describedUnitOfMeasure": false,
-                            "cdif:unitOfMeasureKind": false,
-                            "cdi:measures": false,
-                            "cdif:externalDefinition": false,
-                            "cdif:uses_Concept": false,
-                            "cdif:definition": false
-                        },
-                        "description": "When cdif:isDefinedBy_RepresentedVariable is present, the represented-variable-level properties live on that RepresentedVariable and may not be declared inline on the InstanceVariable."
-                    }
-                }
-            ]
+            "required": [
+                "@value",
+                "@language"
+            ],
+            "additionalProperties": false
         },
         "CdifKey": {
             "title": "CDIF Key",
@@ -761,7 +432,7 @@
                             },
                             "cdi:indexes": {
                                 "$ref": "#/$defs/ObjectReference",
-                                "description": "The variable this position indexes -- an @id-reference to one declared elsewhere in the document. At dataset level (cdif:hasPrimaryKey) that is a cdi:InstanceVariable in schema:variableMeasured; at data-structure level (cdif:has_PrimaryKey, cdif:has_ForeignKey) it is a cdi:RepresentedVariable in the structure. The value is a bare objectReference either way: a key names variables that are defined once and referenced from the key, so an inline variable here would be a second copy of a node that already exists."
+                                "description": "The variable this position indexes -- an @id-reference to one declared elsewhere in the document. At dataset level (cdif:has_PrimaryKey) that is a cdi:InstanceVariable in schema:variableMeasured; at data-structure level (cdif:has_PrimaryKey, cdif:has_ForeignKey) it is a cdi:RepresentedVariable in the structure. The value is a bare objectReference either way: a key names variables that are defined once and referenced from the key, so an inline variable here would be a second copy of a node that already exists."
                             },
                             "cdi:value": {
                                 "type": "integer",
@@ -782,6 +453,38 @@
             "required": [
                 "@type",
                 "cdif:isComposedOf"
+            ]
+        },
+        "CdifLocatorMapping": {
+            "title": "Locator Mapping Type",
+            "description": "Locates a variable's value(s) within a structured (hierarchical) dataset such as XML or JSON, via a locator expression (e.g., XPath or JSONPath). DDI-CDI LocatorMapping. Used in place of column-index/text mappings for cdi:StructuredDataSet distributions.",
+            "allOf": [
+                {
+                    "$ref": "#/$defs/CdifPhysicalMapping"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "@type": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "contains": {
+                                "const": "cdif:LocatorMapping"
+                            },
+                            "minItems": 1,
+                            "description": "A cdifLocatorMapping instance must be typed cdif:LocatorMapping (not cdif:PhysicalMapping)."
+                        },
+                        "cdi:locator": {
+                            "type": "string",
+                            "description": "Expression locating the variable's value(s) in the structured document (XPath, JSONPath, pointer, etc.). LocatorMapping.locator."
+                        }
+                    },
+                    "required": [
+                        "cdi:locator"
+                    ]
+                }
             ]
         },
         "CdifPhysicalMapping": {
@@ -887,6 +590,50 @@
                         "required": [
                             "cdi:locator"
                         ]
+                    }
+                }
+            ]
+        },
+        "CdifTextMapping": {
+            "title": "Text Mapping Type",
+            "description": "Physical mapping for a variable in a delimited or fixed-width text dataset. Extends cdifPhysicalMapping with text-format properties (column width and number formatting). DDI-CDI TextMapping.",
+            "allOf": [
+                {
+                    "$ref": "#/$defs/CdifPhysicalMapping"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "@type": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "contains": {
+                                "const": "cdif:TextMapping"
+                            },
+                            "minItems": 1,
+                            "description": "A cdifTextMapping instance must be typed cdif:TextMapping (not the base cdif:PhysicalMapping). It composes cdifPhysicalMapping via allOf for its properties; the base @type accepts the physical-mapping family."
+                        },
+                        "cdi:length": {
+                            "type": "integer",
+                            "description": "The column width if the tabular text is fixed width (TextMapping.length)."
+                        },
+                        "cdi:defaultDecimalSeparator": {
+                            "type": "string",
+                            "description": "Decimal separator used when not otherwise specified (TextMapping.defaultDecimalSeparator)."
+                        },
+                        "cdi:defaultDigitGroupSeparator": {
+                            "type": "string",
+                            "description": "Digit-group (thousands) separator (TextMapping.defaultDigitGroupSeparator)."
+                        },
+                        "cdif:displayLabel": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Human-readable label(s) for display. CDIF simplification (plain string) of DDI-CDI TextMapping.displayLabel, whose model type is LabelForDisplay. Per the cdi/cdif namespace policy a structured-string type simplified to a plain string is in the cdif namespace."
+                        }
                     }
                 }
             ]
@@ -1427,7 +1174,7 @@
                                 },
                                 "cdi:simpleUnitOfMeasure": {
                                     "type": "string",
-                                    "description": "The unit in which the data values are measured (kg, pound, euro), expressed as a simple string, in cases where no additional information is available (in the legacy system) or needed (as in the case of broad agreement within the community of use [i.e., ISO country codes, currencies, etc. in SDMX])"
+                                    "description": "The unit in which the data values are measured (kg, pound, euro), expressed as a simple string, in cases where no additional information is available (in the legacy system) or needed (as in the case of broad agreement within the community of use [i.e., ISO country codes, currencies, etc. in SDMX]). This is a RepresentedVariable's unit property: schema:unitText / schema:unitCode belong to variables also typed schema:PropertyValue (review F3)."
                                 },
                                 "cdif:descriptiveText": {
                                     "type": "string",
@@ -1459,7 +1206,7 @@
                                                 },
                                                 "cdif:definition": {
                                                     "type": "string",
-                                                    "description": "Natural language statement conveying the meaning of a concept, differentiating it from other concepts. Supports the use of multiple languages and structured text. 'externalDefinition' can't be used if 'definition' is used."
+                                                    "description": "Natural language statement conveying the meaning of a concept, differentiating it from other concepts. Supports the use of multiple languages and structured text. May be given together with cdif:externalDefinition."
                                                 },
                                                 "cdif:displayLabel": {
                                                     "type": "array",
@@ -1529,7 +1276,7 @@
                                 },
                                 "cdif:definition": {
                                     "type": "string",
-                                    "description": "Natural language statement conveying the meaning of a concept, differentiating it from other concepts. Supports the use of multiple languages and structured text. 'externalDefinition' can't be used if 'definition' is used."
+                                    "description": "Natural language statement conveying the meaning of a concept, differentiating it from other concepts. Supports the use of multiple languages and structured text. May be given together with cdif:externalDefinition (review IG-1.5-rvDefExclusive)."
                                 },
                                 "cdif:displayLabel": {
                                     "type": "array",
@@ -1589,7 +1336,451 @@
                             ]
                         },
                         {
-                            "$ref": "#/$defs/CdifInstanceVariable"
+                            "title": "CDIF Instance Variable",
+                            "type": "object",
+                            "properties": {
+                                "@type": {
+                                    "type": "array",
+                                    "description": "Must include cdi:InstanceVariable. As a schema:variableMeasured item it also carries schema:PropertyValue, or schema:PropertyValueSpecification when it describes a specification (a permitted range, default or unit) rather than measured values; the variableMeasured block checks that half. Additional types may be included.",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "contains": {
+                                        "const": "cdi:InstanceVariable"
+                                    }
+                                },
+                                "cdif:physicalDataType": {
+                                    "$ref": "#/$defs/cdifConceptOrTermOrString",
+                                    "description": "identifier or name for the data type concept. Optional, but recommended."
+                                },
+                                "cdif:role": {
+                                    "type": "string",
+                                    "enum": [
+                                        "UnitIdentifier",
+                                        "Measure",
+                                        "Attribute",
+                                        "Dimension",
+                                        "Descriptor",
+                                        "ReferenceVariable"
+                                    ],
+                                    "description": "Specifies the role this variable plays in a data structure. UnitIdentifier names the unit a row describes; Measure holds observed/derived values; Attribute qualifies an observation; Dimension addresses a cell in a multi-dimensional cube; Descriptor names the variable that a Reference column records values for (long format); ReferenceVariable holds those recorded values. Within a data structure, the type of the component that references this variable governs (UnitIdentifier = cdi:IdentifierComponent, Measure = cdi:MeasureComponent, Attribute = cdi:AttributeComponent, Dimension = cdi:DimensionComponent, Descriptor = cdi:VariableDescriptorComponent, ReferenceVariable = cdi:VariableValueComponent), and cdif:role should agree with it. It is kept because it is the only role carrier in a Data Description record that has no structure (review F5)."
+                                },
+                                "cdif:simpleUnitOfMeasure": {
+                                    "description": "The unit in which the data values are measured (kg, pound, euro), expressed as a simple string, in cases where no additional information is available (in the legacy system) or needed (as in the case of broad agreement within the community of use [i.e., ISO country codes, currencies, etc. in SDMX]). Which unit property to use -- a variable typed both schema:PropertyValue and cdi:InstanceVariable (the usual schema:variableMeasured item) states its unit with schema:unitText / schema:unitCode, and this property may also appear, since the model is open-world; a cdi:InstanceVariable that is not also a schema:PropertyValue uses this property (review F3).",
+                                    "type": "string"
+                                },
+                                "cdif:uses_Concept": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/$defs/cdifConceptOrTermOrString"
+                                    },
+                                    "description": "The concept(s) this variable measures or represents -- a string, an @id reference, a schema:DefinedTerm or an inline skos:Concept. Narrower than schema:propertyID, which names the property a PropertyValue states; no RDF subproperty axiom is declared. Not a link to a RepresentedVariable: that is cdif:isDefinedBy_RepresentedVariable. The same property as a RepresentedVariable's and a UnitType's cdif:uses_Concept; this was cdif:uses until 2026-12-01 (review F4)."
+                                },
+                                "cdif:isDefinedBy_RepresentedVariable": {
+                                    "$ref": "#/$defs/ObjectReference",
+                                    "description": "The RepresentedVariable this InstanceVariable instantiates. A reference only (@id, nothing else): the point of the link is that the represented-variable-level properties are defined once on the RepresentedVariable and NOT duplicated here, so an inline copy would defeat it. The equivalent link within a data structure is cdif:isDefinedBy_Variable on cdifDataStructureComponent -- a different name because it means something wider: it accepts an InstanceVariable as well (in DDI-CDI an InstanceVariable IS a RepresentedVariable), and accepts one inline, because a structure may define a variable that exists nowhere else. This property stays narrow: the RepresentedVariable an InstanceVariable instantiates, by reference."
+                                },
+                                "cdif:function": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/$defs/cdifConceptOrTermOrString"
+                                    },
+                                    "description": "Immutable characteristic of the variable such as geographic designator, weight, temporal designation, etc. (InstanceVariable.function)."
+                                },
+                                "cdif:platformType": {
+                                    "$ref": "#/$defs/cdifConceptOrTermOrString",
+                                    "description": "The application or technical system context in which the variable has been realized - typically a statistical processing package or processing environment (InstanceVariable.platformType)."
+                                },
+                                "cdif:source": {
+                                    "anyOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "$ref": "#/$defs/ObjectReference"
+                                        }
+                                    ],
+                                    "description": "Reference capturing provenance information for this InstanceVariable (InstanceVariable.source)."
+                                },
+                                "cdif:isDescribedBy_StatisticsCollection": {
+                                    "description": "The StatisticsCollection holding summary / category statistics for this InstanceVariable (direct JSON mapping of the DDI-CDI `InstanceVariable.isDescribedBy → StatisticsCollection` association). cdif: namespaced and target-suffixed because the DDI-CDI isDescribedBy association is polymorphic. This is the canonical CDIF path for **per-variable** statistics; dataset-scope aggregates (row count etc.) go under `Dataset.cdif:statistics` instead.",
+                                    "anyOf": [
+                                        {
+                                            "title": "StatisticsCollection",
+                                            "description": "Groups one or more Statistics nodes for an instance variable. A typical use is a dataset-level collection holding row-count / mean / stddev Statistics for each measured variable.",
+                                            "type": "object",
+                                            "properties": {
+                                                "@id": {
+                                                    "type": "string",
+                                                    "description": "Identifier for this StatisticsCollection node."
+                                                },
+                                                "@type": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "contains": {
+                                                        "const": "cdi:StatisticsCollection"
+                                                    },
+                                                    "minItems": 1
+                                                },
+                                                "cdi:hasWeight": {
+                                                    "$ref": "#/$defs/ObjectReference",
+                                                    "description": "The InstanceVariable whose values were used as weights, as an @id reference to a variable declared in schema:variableMeasured."
+                                                },
+                                                "cdif:has_Statistics": {
+                                                    "type": "array",
+                                                    "description": "Statistics nodes carried by this collection (inline or @id-ref). cdif: namespaced and target-suffixed because the DDI-CDI cdi:has association is polymorphic.",
+                                                    "items": {
+                                                        "anyOf": [
+                                                            {
+                                                                "title": "Statistics",
+                                                                "description": "A named bundle of one or more Statistic value objects for an instance variable, optionally weighted, optionally broken down by Category.",
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "@id": {
+                                                                        "type": "string",
+                                                                        "description": "Identifier for this Statistics node."
+                                                                    },
+                                                                    "@type": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "contains": {
+                                                                            "const": "cdi:Statistics"
+                                                                        },
+                                                                        "minItems": 1
+                                                                    },
+                                                                    "cdif:typeOfStatistic": {
+                                                                        "$ref": "#/$defs/cdifConceptOrTermOrString",
+                                                                        "description": "Controlled-vocabulary entry naming the kind of statistic — e.g. mean, median, count, sum, stdDev."
+                                                                    },
+                                                                    "cdi:statistic": {
+                                                                        "type": "array",
+                                                                        "description": "Ordered list of Statistic value objects carried by this bundle. Order is significant — consumers MAY rely on array position.",
+                                                                        "items": {
+                                                                            "$ref": "#/$defs/Statistic"
+                                                                        },
+                                                                        "minItems": 1
+                                                                    },
+                                                                    "cdi:hasWeight": {
+                                                                        "$ref": "#/$defs/ObjectReference",
+                                                                        "description": "The InstanceVariable whose values were used as weights when computing the Statistic entries, as an @id reference to a variable declared in schema:variableMeasured (review IG-1.4-hasWeight)."
+                                                                    },
+                                                                    "cdif:appliesTo": {
+                                                                        "type": "array",
+                                                                        "description": "CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarizes — the per-bundle \"what these numbers describe\" link. Used **only** when this Statistics bundle sits inside a StatisticsCollection that indexes more than one variable, to disambiguate which variable each bundle describes. It MUST NOT appear on a Statistics bundle attached at Dataset level via `cdif:statistics`; per-variable stats belong under `schema:variableMeasured[i].cdif:isDescribedBy_StatisticsCollection` (the direct JSON mapping of the DDI-CDI `InstanceVariable.isDescribedBy` association).",
+                                                                        "items": {
+                                                                            "$ref": "#/$defs/ObjectReference"
+                                                                        },
+                                                                        "minItems": 1
+                                                                    },
+                                                                    "cdif:has_CategoryStatistics": {
+                                                                        "type": "array",
+                                                                        "description": "CategoryStatistics entries breaking this Statistics bundle down by Category. cdif: namespaced and target-suffixed because the DDI-CDI cdi:has association is polymorphic.",
+                                                                        "items": {
+                                                                            "title": "CategoryStatistics",
+                                                                            "description": "Statistics for a specific Category of an instance variable within a data set.",
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "@id": {
+                                                                                    "type": "string",
+                                                                                    "description": "Identifier for this CategoryStatistics node."
+                                                                                },
+                                                                                "@type": {
+                                                                                    "type": "array",
+                                                                                    "items": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "contains": {
+                                                                                        "const": "cdi:CategoryStatistics"
+                                                                                    },
+                                                                                    "minItems": 1
+                                                                                },
+                                                                                "cdi:for": {
+                                                                                    "description": "The Category this CategoryStatistics is for (inline Category node or an @id-reference).",
+                                                                                    "anyOf": [
+                                                                                        {
+                                                                                            "title": "Category",
+                                                                                            "description": "Minimal Category shape used as a CategoryStatistics target. CDIF simplifies the DDI-CDI InternationalString / LabelForDisplay / ObjectName valued properties to plain strings carried under the cdif: namespace. A full CDIF treatment of categories lives in cdifEnumerationDomain / SKOS Concept.",
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "@id": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "@type": {
+                                                                                                    "type": "array",
+                                                                                                    "items": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "contains": {
+                                                                                                        "const": "cdi:Category"
+                                                                                                    },
+                                                                                                    "minItems": 1
+                                                                                                },
+                                                                                                "cdif:name": {
+                                                                                                    "anyOf": [
+                                                                                                        {
+                                                                                                            "type": "string"
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "type": "array",
+                                                                                                            "items": {
+                                                                                                                "type": "string"
+                                                                                                            },
+                                                                                                            "minItems": 1
+                                                                                                        }
+                                                                                                    ],
+                                                                                                    "description": "Human-understandable name(s). CDIF-simplified from DDI-CDI Category.name (ObjectName) to plain strings."
+                                                                                                },
+                                                                                                "cdif:descriptiveText": {
+                                                                                                    "type": "string",
+                                                                                                    "description": "Short natural-language account of the category. CDIF-simplified from DDI-CDI Category.descriptiveText (InternationalString)."
+                                                                                                },
+                                                                                                "cdif:definition": {
+                                                                                                    "type": "string",
+                                                                                                    "description": "Natural-language definition of the category. CDIF-simplified from DDI-CDI Category.definition (InternationalString)."
+                                                                                                },
+                                                                                                "cdif:displayLabel": {
+                                                                                                    "type": "array",
+                                                                                                    "items": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "description": "Human-readable display label(s). CDIF-simplified from DDI-CDI Category.displayLabel (LabelForDisplay)."
+                                                                                                }
+                                                                                            }
+                                                                                        },
+                                                                                        {
+                                                                                            "$ref": "#/$defs/ObjectReference"
+                                                                                        }
+                                                                                    ]
+                                                                                },
+                                                                                "cdif:typeOfStatistic": {
+                                                                                    "$ref": "#/$defs/cdifConceptOrTermOrString",
+                                                                                    "description": "Controlled-vocabulary entry naming the kind of statistic."
+                                                                                },
+                                                                                "cdi:statistic": {
+                                                                                    "type": "array",
+                                                                                    "description": "Per-category Statistic value objects.",
+                                                                                    "items": {
+                                                                                        "$ref": "#/$defs/Statistic"
+                                                                                    },
+                                                                                    "minItems": 1
+                                                                                },
+                                                                                "cdi:hasWeight": {
+                                                                                    "$ref": "#/$defs/ObjectReference",
+                                                                                    "description": "The InstanceVariable whose values were used as weights, as an @id reference to a variable declared in schema:variableMeasured."
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "@type",
+                                                                                "cdi:for",
+                                                                                "cdi:statistic"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "@type",
+                                                                    "cdi:statistic"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "$ref": "#/$defs/ObjectReference"
+                                                            }
+                                                        ]
+                                                    },
+                                                    "minItems": 1
+                                                },
+                                                "cdif:indexedBy": {
+                                                    "type": "array",
+                                                    "description": "CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) the contained Statistics index — the collection-level coordinate space. Marks the collection as per-variable-scoped: a StatisticsCollection carrying `cdif:indexedBy` MUST be attached via `schema:variableMeasured[i].cdif:isDescribedBy_StatisticsCollection` on one of the indexed variables, NOT at Dataset level via `cdif:statistics` (which is reserved for genuinely dataset-scope aggregates like row count).",
+                                                    "items": {
+                                                        "$ref": "#/$defs/ObjectReference"
+                                                    },
+                                                    "minItems": 1
+                                                }
+                                            },
+                                            "required": [
+                                                "@type",
+                                                "cdif:has_Statistics"
+                                            ]
+                                        },
+                                        {
+                                            "$ref": "#/$defs/ObjectReference"
+                                        }
+                                    ]
+                                },
+                                "cdif:describedUnitOfMeasure": {
+                                    "description": "The unit in which the data values are measured, expressed as a controlled-vocabulary entry (RepresentedVariable.describedUnitOfMeasure). For a plain-string unit, use cdif:simpleUnitOfMeasure instead.",
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/ObjectReference",
+                                            "description": "reference to a skos concept for the data type"
+                                        },
+                                        {
+                                            "$ref": "#/$defs/DefinedTerm"
+                                        },
+                                        {
+                                            "$ref": "#/$defs/Concept"
+                                        }
+                                    ]
+                                },
+                                "cdif:qualifies": {
+                                    "$ref": "#/$defs/ObjectReference",
+                                    "description": "Reference to the instance variable, defined for this dataset, that this attribute variable qualifies. For Data Description records with no data structure; within a structure, the cdi:AttributeComponent's cdif:qualifies governs, and this should agree with it (review G5)."
+                                }
+                            },
+                            "allOf": [
+                                {
+                                    "required": [
+                                        "@type"
+                                    ]
+                                },
+                                {
+                                    "description": "Schema.org PropertyValue-based variableMeasured. Defines properties for a measured variable in a dataset, typed as schema:PropertyValue.",
+                                    "type": "object",
+                                    "properties": {
+                                        "@type": {
+                                            "description": "Must include schema:PropertyValue - a measured VALUE - or schema:PropertyValueSpecification - a SPECIFICATION of one, stating the permitted range, default or unit rather than an observed result. Protocol and method descriptions declare the latter, and pinning the array to PropertyValue alone left them no valid spelling. Additional type URIs may be included.",
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "contains": {
+                                                "anyOf": [
+                                                    {
+                                                        "const": "schema:PropertyValue"
+                                                    },
+                                                    {
+                                                        "const": "schema:PropertyValueSpecification"
+                                                    }
+                                                ]
+                                            },
+                                            "minItems": 1
+                                        },
+                                        "@id": {
+                                            "type": "string"
+                                        },
+                                        "schema:name": {
+                                            "type": "string",
+                                            "description": "string label associated with the variable in the dataset serialization"
+                                        },
+                                        "schema:description": {
+                                            "type": "string"
+                                        },
+                                        "schema:alternateName": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string",
+                                                "description": "human intelligible name for variable that conveys semantics"
+                                            }
+                                        },
+                                        "schema:measurementTechnique": {
+                                            "$ref": "#/$defs/cdifConceptOrTermOrString",
+                                            "description": "Text description or URI specifying how values for the variable were obtained. A string, an object reference, a schema:DefinedTerm or an inline skos:Concept, the shared cdifConceptOrTermOrString union used for the dataset-level property; until 2026-12-01 this hand-written anyOf omitted skos:Concept (review K6)."
+                                        },
+                                        "schema:propertyID": {
+                                            "type": "array",
+                                            "items": {
+                                                "anyOf": [
+                                                    {
+                                                        "type": "string"
+                                                    },
+                                                    {
+                                                        "$ref": "#/$defs/ObjectReference"
+                                                    },
+                                                    {
+                                                        "$ref": "#/$defs/DefinedTerm"
+                                                    }
+                                                ]
+                                            },
+                                            "description": "identifier or name for the property concept"
+                                        },
+                                        "schema:unitText": {
+                                            "type": "string",
+                                            "description": "Unit of measurement as text. On a variable typed both schema:PropertyValue and cdi:InstanceVariable, schema:unitText / schema:unitCode are the unit properties, and cdif:simpleUnitOfMeasure may also appear; a RepresentedVariable, or an InstanceVariable that is not also a PropertyValue, uses simpleUnitOfMeasure instead (review F3)."
+                                        },
+                                        "schema:unitCode": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/ObjectReference"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/DefinedTerm"
+                                                }
+                                            ],
+                                            "description": "URI or code identifying the unit of measure"
+                                        },
+                                        "schema:minValue": {
+                                            "type": "number",
+                                            "description": "minimum numeric value in the dataset"
+                                        },
+                                        "schema:maxValue": {
+                                            "type": "number",
+                                            "description": "maximum numeric value in the dataset"
+                                        },
+                                        "schema:url": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string",
+                                                    "format": "uri",
+                                                    "description": "link to a web page useful for interpreting the variable"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/Reference"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "@type",
+                                        "schema:name"
+                                    ]
+                                },
+                                {
+                                    "if": {
+                                        "required": [
+                                            "cdif:role"
+                                        ],
+                                        "properties": {
+                                            "cdif:role": {
+                                                "const": "Attribute"
+                                            }
+                                        }
+                                    },
+                                    "then": {
+                                        "required": [
+                                            "cdif:qualifies"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "if": {
+                                        "required": [
+                                            "cdif:isDefinedBy_RepresentedVariable"
+                                        ]
+                                    },
+                                    "then": {
+                                        "properties": {
+                                            "cdi:takesSubstantiveValuesFrom": false,
+                                            "cdi:takesSentinelValuesFrom": false,
+                                            "cdif:hasIntendedDataType": false,
+                                            "cdif:describedUnitOfMeasure": false,
+                                            "cdif:unitOfMeasureKind": false,
+                                            "cdi:measures": false,
+                                            "cdif:externalDefinition": false,
+                                            "cdif:uses_Concept": false,
+                                            "cdif:definition": false
+                                        },
+                                        "description": "When cdif:isDefinedBy_RepresentedVariable is present, the represented-variable-level properties live on that RepresentedVariable and may not be declared inline on the InstanceVariable."
+                                    }
+                                }
+                            ]
                         },
                         {
                             "$ref": "#/$defs/ObjectReference"
@@ -1886,9 +2077,9 @@
                 "schema:additionalType": {
                     "type": "array",
                     "items": {
-                        "type": "string"
+                        "$ref": "#/$defs/cdifConceptOrTermOrString"
                     },
-                    "description": "Further classification of this step (e.g. bios:LabProcess for a wet-lab step, schema:CreateAction for a step that produces something)."
+                    "description": "Further classification of this step: an @id reference to a concept (e.g. an activity in the CDIF provenance activity vocabulary, https://w3id.org/cdif/concepts/provenance/activity/), a schema:DefinedTerm, or a string label (e.g. bios:LabProcess for a wet-lab step, schema:CreateAction for a step that produces something)."
                 },
                 "schema:agent": {
                     "description": "Agent responsible for carrying out this step",
@@ -2399,7 +2590,7 @@
             ]
         },
         "Identifier": {
-            "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. The JSON Schema implementation permits the property value\nto be EITHER a plain string (interpreted as the bare identifier value) OR a\nfull schema:PropertyValue object (with explicit @type, propertyID, value).\nConsumers should accept either form.\n",
+            "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. This block is the schema:PropertyValue object: @type and\nschema:value or schema:url are required. A plain string is accepted only where\nthe using schema adds its own string branch, as cdifCore does for the\nDataset's schema:identifier (review IG-1.5-schemaIdentifier).\n",
             "type": "object",
             "properties": {
                 "@type": {
@@ -2646,9 +2837,6 @@
                                     "items": {
                                         "anyOf": [
                                             {
-                                                "$ref": "#/$defs/IdentifierComponent"
-                                            },
-                                            {
                                                 "$ref": "#/$defs/MeasureComponent"
                                             },
                                             {
@@ -2686,8 +2874,15 @@
                                     "minItems": 1
                                 },
                                 "cdif:has_PrimaryKey": {
-                                    "$ref": "#/$defs/CdifKey",
-                                    "description": "Variables in the structure that uniquely identify a record."
+                                    "description": "Variables in the structure that uniquely identify a record: an inline cdif:Key or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).",
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/CdifKey"
+                                        },
+                                        {
+                                            "$ref": "#/$defs/ObjectReference"
+                                        }
+                                    ]
                                 },
                                 "cdif:has_ForeignKey": {
                                     "description": "Variables whose values identify records in a different dataset.",
@@ -2781,8 +2976,15 @@
                                     "minItems": 3
                                 },
                                 "cdif:has_PrimaryKey": {
-                                    "$ref": "#/$defs/CdifKey",
-                                    "description": "Variables in the structure that uniquely identify a record."
+                                    "description": "Variables in the structure that uniquely identify a record: an inline cdif:Key or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).",
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/CdifKey"
+                                        },
+                                        {
+                                            "$ref": "#/$defs/ObjectReference"
+                                        }
+                                    ]
                                 },
                                 "cdif:has_ForeignKey": {
                                     "description": "Variables whose values identify records in a different dataset.",
@@ -2849,8 +3051,15 @@
                                     "minItems": 1
                                 },
                                 "cdif:has_PrimaryKey": {
-                                    "$ref": "#/$defs/CdifKey",
-                                    "description": "Variables in the structure that uniquely identify a record."
+                                    "description": "Variables in the structure that uniquely identify a record: an inline cdif:Key or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).",
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/CdifKey"
+                                        },
+                                        {
+                                            "$ref": "#/$defs/ObjectReference"
+                                        }
+                                    ]
                                 },
                                 "cdif:has_ForeignKey": {
                                     "description": "Variables whose values identify records in a different dataset.",
@@ -2912,9 +3121,6 @@
                                         "items": {
                                             "anyOf": [
                                                 {
-                                                    "$ref": "#/$defs/IdentifierComponent"
-                                                },
-                                                {
                                                     "$ref": "#/$defs/MeasureComponent"
                                                 },
                                                 {
@@ -2952,8 +3158,15 @@
                                         "minItems": 1
                                     },
                                     "cdif:has_PrimaryKey": {
-                                        "$ref": "#/$defs/CdifKey",
-                                        "description": "Variables in the structure that uniquely identify a record."
+                                        "description": "Variables in the structure that uniquely identify a record: an inline cdif:Key or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).",
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/CdifKey"
+                                            },
+                                            {
+                                                "$ref": "#/$defs/ObjectReference"
+                                            }
+                                        ]
                                     },
                                     "cdif:has_ForeignKey": {
                                         "description": "Variables whose values identify records in a different dataset.",
@@ -3047,8 +3260,15 @@
                                         "minItems": 3
                                     },
                                     "cdif:has_PrimaryKey": {
-                                        "$ref": "#/$defs/CdifKey",
-                                        "description": "Variables in the structure that uniquely identify a record."
+                                        "description": "Variables in the structure that uniquely identify a record: an inline cdif:Key or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).",
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/CdifKey"
+                                            },
+                                            {
+                                                "$ref": "#/$defs/ObjectReference"
+                                            }
+                                        ]
                                     },
                                     "cdif:has_ForeignKey": {
                                         "description": "Variables whose values identify records in a different dataset.",
@@ -3115,8 +3335,15 @@
                                         "minItems": 1
                                     },
                                     "cdif:has_PrimaryKey": {
-                                        "$ref": "#/$defs/CdifKey",
-                                        "description": "Variables in the structure that uniquely identify a record."
+                                        "description": "Variables in the structure that uniquely identify a record: an inline cdif:Key or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).",
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/CdifKey"
+                                            },
+                                            {
+                                                "$ref": "#/$defs/ObjectReference"
+                                            }
+                                        ]
                                     },
                                     "cdif:has_ForeignKey": {
                                         "description": "Variables whose values identify records in a different dataset.",
@@ -3707,63 +3934,7 @@
                                     "anyOf": [
                                         {
                                             "type": "object",
-                                            "title": "CDIF Codelist",
-                                            "description": "A controlled-vocabulary codelist implemented as a skos:ConceptScheme constrained for CDIF use. The scheme must have a resolvable @id and identify its top concepts via skos:hasTopConcept; each concept (CdifCodelistConcept) must have a resolvable @id, skos:inScheme, skos:prefLabel, and skos:notation. Hierarchical concepts must declare both skos:narrower (for JSON tree traversal) and skos:broader (for upward navigation) where hierarchy exists. CDIF metadata properties (schema:identifier, schema:dateModified, schema:license or schema:conditionsOfAccess) take precedence over the equivalent dcterms properties from the base skos:ConceptScheme.",
                                             "properties": {
-                                                "@context": {
-                                                    "description": "JSON-LD context (an object) declaring the skos namespace prefix and any additional prefixes used in concept URIs.",
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "schema": {
-                                                            "const": "http://schema.org/"
-                                                        },
-                                                        "dcterms": {
-                                                            "const": "http://purl.org/dc/terms/"
-                                                        },
-                                                        "dcat": {
-                                                            "const": "http://www.w3.org/ns/dcat#"
-                                                        },
-                                                        "prov": {
-                                                            "const": "http://www.w3.org/ns/prov#"
-                                                        },
-                                                        "spdx": {
-                                                            "const": "http://spdx.org/rdf/terms#"
-                                                        },
-                                                        "skos": {
-                                                            "const": "http://www.w3.org/2004/02/skos/core#"
-                                                        },
-                                                        "time": {
-                                                            "const": "http://www.w3.org/2006/time#"
-                                                        },
-                                                        "xsd": {
-                                                            "const": "http://www.w3.org/2001/XMLSchema#"
-                                                        },
-                                                        "rdf": {
-                                                            "const": "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-                                                        },
-                                                        "odrl": {
-                                                            "const": "http://www.w3.org/ns/odrl/2/"
-                                                        },
-                                                        "dqv": {
-                                                            "const": "http://www.w3.org/ns/dqv#"
-                                                        },
-                                                        "geosparql": {
-                                                            "const": "http://www.opengis.net/ont/geosparql#"
-                                                        },
-                                                        "cdi": {
-                                                            "const": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/"
-                                                        },
-                                                        "cdif": {
-                                                            "const": "https://w3id.org/cdif/"
-                                                        },
-                                                        "wd": {
-                                                            "const": "https://www.wikidata.org/entity/"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "skos"
-                                                    ]
-                                                },
                                                 "@id": {
                                                     "type": "string",
                                                     "description": "URI identifier for this concept scheme."
@@ -3850,7 +4021,21 @@
                                                 },
                                                 "skos:prefLabel": {
                                                     "description": "Preferred lexical label for the concept scheme. Required. A single\nstring, a single language-tagged value, or an array of language-tagged\nvalues.\n\n**Uniqueness rule.** Each language should appear at most once in the\nset of prefLabel values. Two prefLabel values with duplicate `@language`\ntags are non-conformant. Consumers may reject or arbitrarily pick one.\n\n**Multilinguality.** For codelists intended for multilingual use,\nsupply an array of language-tagged values — one per supported locale.\nWhen a bare string is supplied (no `@language` tag), consumers treat\nit as untagged and MAY infer the language from the enclosing document's\n`@context` or from `schema:inLanguage` on the codelist itself.\n\n**Relationship to skos:altLabel.** Alternate labels (acronyms,\nspelling variants, obsolete names) go on `skos:altLabel`, NOT on\n`prefLabel`. A concept scheme has exactly one preferred label per\nlanguage.\n",
-                                                    "type": "string"
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/CdifCodelist_LanguageTaggedValue"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "minItems": 1,
+                                                            "items": {
+                                                                "$ref": "#/$defs/CdifCodelist_LanguageTaggedValue"
+                                                            }
+                                                        }
+                                                    ]
                                                 },
                                                 "skos:definition": {
                                                     "description": "Formal explanation of the meaning or purpose of this concept scheme.",
@@ -3879,6 +4064,14 @@
                                                             },
                                                             "contains": {
                                                                 "const": "schema:Dataset"
+                                                            },
+                                                            "not": {
+                                                                "contains": {
+                                                                    "enum": [
+                                                                        "dcat:CatalogRecord",
+                                                                        "http://www.w3.org/ns/dcat#CatalogRecord"
+                                                                    ]
+                                                                }
                                                             },
                                                             "minItems": 1
                                                         },
@@ -3949,6 +4142,7 @@
                                             ],
                                             "required": [
                                                 "@id",
+                                                "@type",
                                                 "skos:prefLabel",
                                                 "schema:identifier",
                                                 "schema:dateModified",
@@ -3993,8 +4187,12 @@
                     ]
                 },
                 "cdif:displayLabel": {
-                    "type": "string",
-                    "description": "A human-readable display label for the object. Supports the use of multiple languages. Repeat for labels with different content, for example, labels with differing length limitations."
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "Human-readable display label(s) for the domain (an array since 2026-12-01, review F8). Repeat for labels with different content, for example, labels with differing length limitations."
                 },
                 "cdif:recommendedDataType": {
                     "type": "array",
@@ -4163,167 +4361,34 @@
                 }
             ]
         },
-        "Statistics": {
-            "title": "Statistics",
-            "description": "A named bundle of one or more Statistic value objects for an instance variable, optionally weighted, optionally broken down by Category.",
+        "Statistic": {
+            "title": "Statistic",
+            "description": "DDI-CDI Statistic dataType — a single computed value (mean, count, median, etc.). A value object with no identity; appears inline inside a cdi:statistic array.",
             "type": "object",
             "properties": {
-                "@id": {
+                "cdi:computationBase": {
                     "type": "string",
-                    "description": "Identifier for this Statistics node."
+                    "enum": [
+                        "MissingOnly",
+                        "Total",
+                        "ValidOnly"
+                    ],
+                    "description": "The cases included in determining the statistic — Total (all cases, valid and missing), ValidOnly (valid values only), MissingOnly (invalid cases only)."
                 },
-                "@type": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    },
-                    "contains": {
-                        "const": "cdi:Statistics"
-                    },
-                    "minItems": 1
+                "cdi:content": {
+                    "type": "number",
+                    "description": "The value of the statistic expressed as a real number."
                 },
-                "cdif:typeOfStatistic": {
-                    "$ref": "#/$defs/cdifConceptOrTermOrString",
-                    "description": "Controlled-vocabulary entry naming the kind of statistic — e.g. mean, median, count, sum, stdDev."
+                "cdi:isWeighted": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "True if the statistic was computed using a weighting variable."
                 },
-                "cdi:statistic": {
-                    "type": "array",
-                    "description": "Ordered list of Statistic value objects carried by this bundle. Order is significant — consumers MAY rely on array position.",
-                    "items": {
-                        "title": "Statistic",
-                        "description": "DDI-CDI Statistic dataType — a single computed value (mean, count, median, etc.). A value object with no identity; appears inline inside a cdi:statistic array.",
-                        "type": "object",
-                        "properties": {
-                            "cdi:computationBase": {
-                                "type": "string",
-                                "enum": [
-                                    "MissingOnly",
-                                    "Total",
-                                    "ValidOnly"
-                                ],
-                                "description": "The cases included in determining the statistic — Total (all cases, valid and missing), ValidOnly (valid values only), MissingOnly (invalid cases only)."
-                            },
-                            "cdi:content": {
-                                "type": "number",
-                                "description": "The value of the statistic expressed as a real number."
-                            },
-                            "cdi:isWeighted": {
-                                "type": "boolean",
-                                "default": false,
-                                "description": "True if the statistic was computed using a weighting variable."
-                            },
-                            "cdi:typeOfNumericValue": {
-                                "type": "string",
-                                "description": "The type of numeric value carried in cdi:content — decimal, float, or double."
-                            }
-                        }
-                    },
-                    "minItems": 1
-                },
-                "cdi:hasWeight": {
-                    "description": "The InstanceVariable whose values were used as weights when computing the Statistic entries (inline cdifInstanceVariable node or an @id-reference).",
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/CdifInstanceVariable"
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ]
-                },
-                "cdif:appliesTo": {
-                    "type": "array",
-                    "description": "CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarizes — the per-bundle \"what these numbers describe\" link. Used **only** when this Statistics bundle sits inside a StatisticsCollection that indexes more than one variable, to disambiguate which variable each bundle describes. It MUST NOT appear on a Statistics bundle attached at Dataset level via `cdif:statistics`; per-variable stats belong under `schema:variableMeasured[i].cdif:isDescribedBy_StatisticsCollection` (the direct JSON mapping of the DDI-CDI `InstanceVariable.isDescribedBy` association).",
-                    "items": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/CdifInstanceVariable"
-                            },
-                            {
-                                "$ref": "#/$defs/ObjectReference"
-                            }
-                        ]
-                    },
-                    "minItems": 1
-                },
-                "cdif:has_CategoryStatistics": {
-                    "type": "array",
-                    "description": "CategoryStatistics entries breaking this Statistics bundle down by Category. cdif: namespaced and target-suffixed because the DDI-CDI cdi:has association is polymorphic.",
-                    "items": {
-                        "$ref": "#/$defs/CategoryStatistics"
-                    }
-                }
-            },
-            "required": [
-                "@type",
-                "cdi:statistic"
-            ]
-        },
-        "StatisticsCollection": {
-            "title": "StatisticsCollection",
-            "description": "Groups one or more Statistics nodes for an instance variable. A typical use is a dataset-level collection holding row-count / mean / stddev Statistics for each measured variable.",
-            "type": "object",
-            "properties": {
-                "@id": {
+                "cdi:typeOfNumericValue": {
                     "type": "string",
-                    "description": "Identifier for this StatisticsCollection node."
-                },
-                "@type": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    },
-                    "contains": {
-                        "const": "cdi:StatisticsCollection"
-                    },
-                    "minItems": 1
-                },
-                "cdi:hasWeight": {
-                    "description": "The InstanceVariable whose values were used as weights (inline cdifInstanceVariable node or an @id-reference).",
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/CdifInstanceVariable"
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ]
-                },
-                "cdif:has_Statistics": {
-                    "type": "array",
-                    "description": "Statistics nodes carried by this collection (inline or @id-ref). cdif: namespaced and target-suffixed because the DDI-CDI cdi:has association is polymorphic.",
-                    "items": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/Statistics"
-                            },
-                            {
-                                "$ref": "#/$defs/ObjectReference"
-                            }
-                        ]
-                    },
-                    "minItems": 1
-                },
-                "cdif:indexedBy": {
-                    "type": "array",
-                    "description": "CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) the contained Statistics index — the collection-level coordinate space. Marks the collection as per-variable-scoped: a StatisticsCollection carrying `cdif:indexedBy` MUST be attached via `schema:variableMeasured[i].cdif:isDescribedBy_StatisticsCollection` on one of the indexed variables, NOT at Dataset level via `cdif:statistics` (which is reserved for genuinely dataset-scope aggregates like row count).",
-                    "items": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/CdifInstanceVariable"
-                            },
-                            {
-                                "$ref": "#/$defs/ObjectReference"
-                            }
-                        ]
-                    },
-                    "minItems": 1
+                    "description": "The type of numeric value carried in cdi:content — decimal, float, or double."
                 }
-            },
-            "required": [
-                "@type",
-                "cdif:has_Statistics"
-            ]
+            }
         },
         "SubstantiveValueDomain": {
             "type": "object",
@@ -4377,63 +4442,7 @@
                                     "anyOf": [
                                         {
                                             "type": "object",
-                                            "title": "CDIF Codelist",
-                                            "description": "A controlled-vocabulary codelist implemented as a skos:ConceptScheme constrained for CDIF use. The scheme must have a resolvable @id and identify its top concepts via skos:hasTopConcept; each concept (CdifCodelistConcept) must have a resolvable @id, skos:inScheme, skos:prefLabel, and skos:notation. Hierarchical concepts must declare both skos:narrower (for JSON tree traversal) and skos:broader (for upward navigation) where hierarchy exists. CDIF metadata properties (schema:identifier, schema:dateModified, schema:license or schema:conditionsOfAccess) take precedence over the equivalent dcterms properties from the base skos:ConceptScheme.",
                                             "properties": {
-                                                "@context": {
-                                                    "description": "JSON-LD context (an object) declaring the skos namespace prefix and any additional prefixes used in concept URIs.",
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "schema": {
-                                                            "const": "http://schema.org/"
-                                                        },
-                                                        "dcterms": {
-                                                            "const": "http://purl.org/dc/terms/"
-                                                        },
-                                                        "dcat": {
-                                                            "const": "http://www.w3.org/ns/dcat#"
-                                                        },
-                                                        "prov": {
-                                                            "const": "http://www.w3.org/ns/prov#"
-                                                        },
-                                                        "spdx": {
-                                                            "const": "http://spdx.org/rdf/terms#"
-                                                        },
-                                                        "skos": {
-                                                            "const": "http://www.w3.org/2004/02/skos/core#"
-                                                        },
-                                                        "time": {
-                                                            "const": "http://www.w3.org/2006/time#"
-                                                        },
-                                                        "xsd": {
-                                                            "const": "http://www.w3.org/2001/XMLSchema#"
-                                                        },
-                                                        "rdf": {
-                                                            "const": "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-                                                        },
-                                                        "odrl": {
-                                                            "const": "http://www.w3.org/ns/odrl/2/"
-                                                        },
-                                                        "dqv": {
-                                                            "const": "http://www.w3.org/ns/dqv#"
-                                                        },
-                                                        "geosparql": {
-                                                            "const": "http://www.opengis.net/ont/geosparql#"
-                                                        },
-                                                        "cdi": {
-                                                            "const": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/"
-                                                        },
-                                                        "cdif": {
-                                                            "const": "https://w3id.org/cdif/"
-                                                        },
-                                                        "wd": {
-                                                            "const": "https://www.wikidata.org/entity/"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "skos"
-                                                    ]
-                                                },
                                                 "@id": {
                                                     "type": "string",
                                                     "description": "URI identifier for this concept scheme."
@@ -4520,7 +4529,21 @@
                                                 },
                                                 "skos:prefLabel": {
                                                     "description": "Preferred lexical label for the concept scheme. Required. A single\nstring, a single language-tagged value, or an array of language-tagged\nvalues.\n\n**Uniqueness rule.** Each language should appear at most once in the\nset of prefLabel values. Two prefLabel values with duplicate `@language`\ntags are non-conformant. Consumers may reject or arbitrarily pick one.\n\n**Multilinguality.** For codelists intended for multilingual use,\nsupply an array of language-tagged values — one per supported locale.\nWhen a bare string is supplied (no `@language` tag), consumers treat\nit as untagged and MAY infer the language from the enclosing document's\n`@context` or from `schema:inLanguage` on the codelist itself.\n\n**Relationship to skos:altLabel.** Alternate labels (acronyms,\nspelling variants, obsolete names) go on `skos:altLabel`, NOT on\n`prefLabel`. A concept scheme has exactly one preferred label per\nlanguage.\n",
-                                                    "type": "string"
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/CdifCodelist_LanguageTaggedValue"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "minItems": 1,
+                                                            "items": {
+                                                                "$ref": "#/$defs/CdifCodelist_LanguageTaggedValue"
+                                                            }
+                                                        }
+                                                    ]
                                                 },
                                                 "skos:definition": {
                                                     "description": "Formal explanation of the meaning or purpose of this concept scheme.",
@@ -4549,6 +4572,14 @@
                                                             },
                                                             "contains": {
                                                                 "const": "schema:Dataset"
+                                                            },
+                                                            "not": {
+                                                                "contains": {
+                                                                    "enum": [
+                                                                        "dcat:CatalogRecord",
+                                                                        "http://www.w3.org/ns/dcat#CatalogRecord"
+                                                                    ]
+                                                                }
                                                             },
                                                             "minItems": 1
                                                         },
@@ -4619,6 +4650,7 @@
                                             ],
                                             "required": [
                                                 "@id",
+                                                "@type",
                                                 "skos:prefLabel",
                                                 "schema:identifier",
                                                 "schema:dateModified",
@@ -4663,8 +4695,12 @@
                     ]
                 },
                 "cdif:displayLabel": {
-                    "type": "string",
-                    "description": "A human-readable display label for the object. "
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "Human-readable display label(s) for the domain. An array, as on every other cdif:displayLabel (TextMapping, Category, RepresentedVariable, UnitType); this site and the sentinel domain's were the only plain strings until 2026-12-01 (review F8). The RDF is unchanged: a string and a one-item array give the same triple."
                 },
                 "cdif:recommendedDataType": {
                     "type": "array",
@@ -4998,7 +5034,7 @@
                                                                     },
                                                                     "cdi:simpleUnitOfMeasure": {
                                                                         "type": "string",
-                                                                        "description": "The unit in which the data values are measured (kg, pound, euro), expressed as a simple string, in cases where no additional information is available (in the legacy system) or needed (as in the case of broad agreement within the community of use [i.e., ISO country codes, currencies, etc. in SDMX])"
+                                                                        "description": "The unit in which the data values are measured (kg, pound, euro), expressed as a simple string, in cases where no additional information is available (in the legacy system) or needed (as in the case of broad agreement within the community of use [i.e., ISO country codes, currencies, etc. in SDMX]). This is a RepresentedVariable's unit property: schema:unitText / schema:unitCode belong to variables also typed schema:PropertyValue (review F3)."
                                                                     },
                                                                     "cdif:descriptiveText": {
                                                                         "type": "string",
@@ -5030,7 +5066,7 @@
                                                                                     },
                                                                                     "cdif:definition": {
                                                                                         "type": "string",
-                                                                                        "description": "Natural language statement conveying the meaning of a concept, differentiating it from other concepts. Supports the use of multiple languages and structured text. 'externalDefinition' can't be used if 'definition' is used."
+                                                                                        "description": "Natural language statement conveying the meaning of a concept, differentiating it from other concepts. Supports the use of multiple languages and structured text. May be given together with cdif:externalDefinition."
                                                                                     },
                                                                                     "cdif:displayLabel": {
                                                                                         "type": "array",
@@ -5100,7 +5136,7 @@
                                                                     },
                                                                     "cdif:definition": {
                                                                         "type": "string",
-                                                                        "description": "Natural language statement conveying the meaning of a concept, differentiating it from other concepts. Supports the use of multiple languages and structured text. 'externalDefinition' can't be used if 'definition' is used."
+                                                                        "description": "Natural language statement conveying the meaning of a concept, differentiating it from other concepts. Supports the use of multiple languages and structured text. May be given together with cdif:externalDefinition (review IG-1.5-rvDefExclusive)."
                                                                     },
                                                                     "cdif:displayLabel": {
                                                                         "type": "array",
@@ -5322,8 +5358,16 @@
                             "minItems": 1
                         },
                         "time:hasTRS": {
-                            "type": "string",
-                            "description": "identifier for a temporal reference system; default is million years before present as a decimal number",
+                            "description": "identifier for a temporal reference system, as a URI string or an object reference ({\"@id\": ...}), matching the SHACL rule and the guide (review IG-1.2-hasTRS); default is million years before present as a decimal number",
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uri"
+                                },
+                                {
+                                    "$ref": "#/$defs/ObjectReference"
+                                }
+                            ],
                             "default": "http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime"
                         },
                         "time:numericPosition": {
