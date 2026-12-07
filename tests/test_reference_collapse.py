@@ -44,7 +44,7 @@ class CollapseReferenceSlots(unittest.TestCase):
         self.assertEqual(out["prov:wasGeneratedBy"][0]["schema:result"], OUT)
 
     def test_foreign_key_target_is_collapsed(self):
-        key = {"@id": "#pk", "@type": ["cdif:Key"],
+        key = {"@id": "#pk", "@type": ["cdif:PrimaryKey"],
                "cdif:isComposedOf": [{"@type": ["cdi:ComponentPosition"], "cdi:value": 1}]}
         doc = {"@id": "#root", "cdif:has_PrimaryKey": dict(key),
                "cdif:has_ForeignKey": [{"cdif:references_PrimaryKey": dict(key)}]}
