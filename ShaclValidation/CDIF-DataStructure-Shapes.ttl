@@ -997,11 +997,11 @@ cdifd:cdifIdentifierComponentShape a sh:NodeShape ;
     sh:targetClass cdi:IdentifierComponent .
 
 cdifd:cdifKeyShape a sh:NodeShape ;
-    sh:property [ sh:message "A cdif:Key must have at least one cdif:isComposedOf entry (an @id-reference to a cdi:InstanceVariable)." ;
+    sh:property [ sh:message "A cdif:PrimaryKey must have at least one cdif:isComposedOf entry (an @id-reference to a cdi:InstanceVariable)." ;
             sh:minCount 1 ;
             sh:path <https://w3id.org/cdif/isComposedOf> ;
             sh:severity sh:Violation ] ;
-    sh:targetClass <https://w3id.org/cdif/Key> .
+    sh:targetClass <https://w3id.org/cdif/PrimaryKey> .
 
 cdifd:cdifQualifiesTargetShape a sh:NodeShape ;
     sh:message "cdif:qualifies must not point at another cdi:AttributeComponent: its target is the component whose observations are being qualified. The JSON Schema enforces this for an inline target; this shape covers a target given as an {@id} reference." ;
