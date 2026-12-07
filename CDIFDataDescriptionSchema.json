@@ -65,7 +65,7 @@
                     },
                     "minItems": 1
                 },
-                "cdi:for": {
+                "cdif:for": {
                     "description": "The Category this CategoryStatistics is for (inline Category node or an @id-reference).",
                     "anyOf": [
                         {
@@ -127,15 +127,15 @@
                     "$ref": "#/$defs/cdifConceptOrTermOrString",
                     "description": "Controlled-vocabulary entry naming the kind of statistic."
                 },
-                "cdi:statistic": {
+                "cdif:statistic": {
                     "type": "array",
                     "description": "Per-category Statistic value objects.",
                     "items": {
                         "title": "Statistic",
-                        "description": "DDI-CDI Statistic dataType — a single computed value (mean, count, median, etc.). A value object with no identity; appears inline inside a cdi:statistic array.",
+                        "description": "DDI-CDI Statistic dataType — a single computed value (mean, count, median, etc.). A value object with no identity; appears inline inside a cdif:statistic array.",
                         "type": "object",
                         "properties": {
-                            "cdi:computationBase": {
+                            "cdif:computationBase": {
                                 "type": "string",
                                 "enum": [
                                     "MissingOnly",
@@ -144,32 +144,32 @@
                                 ],
                                 "description": "The cases included in determining the statistic — Total (all cases, valid and missing), ValidOnly (valid values only), MissingOnly (invalid cases only)."
                             },
-                            "cdi:content": {
+                            "cdif:content": {
                                 "type": "number",
                                 "description": "The value of the statistic expressed as a real number."
                             },
-                            "cdi:isWeighted": {
+                            "cdif:isWeighted": {
                                 "type": "boolean",
                                 "default": false,
                                 "description": "True if the statistic was computed using a weighting variable."
                             },
-                            "cdi:typeOfNumericValue": {
+                            "cdif:typeOfNumericValue": {
                                 "type": "string",
-                                "description": "The type of numeric value carried in cdi:content — decimal, float, or double."
+                                "description": "The type of numeric value carried in cdif:content — decimal, float, or double."
                             }
                         }
                     },
                     "minItems": 1
                 },
-                "cdi:hasWeight": {
+                "cdif:hasWeight": {
                     "$ref": "#/$defs/ObjectReference",
                     "description": "The InstanceVariable whose values were used as weights, as an @id reference to a variable declared in schema:variableMeasured."
                 }
             },
             "required": [
                 "@type",
-                "cdi:for",
-                "cdi:statistic"
+                "cdif:for",
+                "cdif:statistic"
             ]
         },
         "CdifCodelistConcept": {
@@ -316,35 +316,35 @@
                     "$ref": "#/$defs/cdifConceptOrTermOrString",
                     "description": "identifier or name for the data type concept."
                 },
-                "cdi:numberPattern": {
+                "cdif:numberPattern": {
                     "type": "string",
                     "description": "Number format pattern for the field (PhysicalMapping.numberPattern). Text-format properties (column width, decimal/digit-group separators, display label) live on cdifTextMapping."
                 },
-                "cdi:nullSequence": {
+                "cdif:nullSequence": {
                     "type": "string",
                     "description": "The value of this property becomes the null annotation for the described column."
                 },
-                "cdi:defaultValue": {
+                "cdif:defaultValue": {
                     "type": "string",
                     "description": "A default string indicating the value to substitute for an empty string."
                 },
-                "cdi:scale": {
+                "cdif:scale": {
                     "type": "integer"
                 },
-                "cdi:decimalPositions": {
+                "cdif:decimalPositions": {
                     "type": "integer"
                 },
-                "cdi:minimumLength": {
+                "cdif:minimumLength": {
                     "type": "integer"
                 },
-                "cdi:maximumLength": {
+                "cdif:maximumLength": {
                     "type": "integer"
                 },
-                "cdi:isRequired": {
+                "cdif:isRequired": {
                     "type": "boolean",
                     "default": false
                 },
-                "cdif:formats_InstanceVariable": {
+                "cdif:formatsInstanceVariable": {
                     "$ref": "#/$defs/ObjectReference",
                     "description": "Reference to a variable defined in schema:variableMeasured."
                 }
@@ -384,7 +384,7 @@
                     },
                     "then": {
                         "required": [
-                            "cdi:locator"
+                            "cdif:locator"
                         ]
                     }
                 }
@@ -1012,7 +1012,31 @@
                 "schema:additionalType": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/$defs/cdifConceptOrTermOrString"
+                        "description": "A schema:additionalType value. As the union above, except that an inline skos:Concept must have an @id, matching the SHACL rule on schema:additionalType.",
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "$ref": "#/$defs/ObjectReference"
+                            },
+                            {
+                                "$ref": "#/$defs/DefinedTerm"
+                            },
+                            {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/$defs/Concept"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "required": [
+                                            "@id"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
                     }
                 },
                 "schema:name": {
