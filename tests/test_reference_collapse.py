@@ -52,6 +52,25 @@ class CollapseReferenceSlots(unittest.TestCase):
         self.assertEqual(out["cdif:has_ForeignKey"][0]["cdif:references_PrimaryKey"], {"@id": "#pk"})
         self.assertEqual(out["cdif:has_PrimaryKey"], key)
 
+    def test_instance_variable_link_collapses_but_component_definition_stays(self):
+        rv = {"@id": "#rv", "@type": ["cdi:RepresentedVariable"], "cdif:name": ["t"]}
+        link = "cdif:isDefinedByRepresentedVariable"
+        doc = {"@id": "#root",
+               "schema:variableMeasured": [{"@type": ["cdi:InstanceVariable"], link: dict(rv)}],
+               "cdif:hasDataStructureComponent": [{"@type": ["cdi:MeasureComponent"], link: dict(rv)}]}
+        out = collapse_reference_slots(doc)
+        self.assertEqual(out["schema:variableMeasured"][0][link], {"@id": "#rv"})
+        self.assertEqual(out["cdif:hasDataStructureComponent"][0][link], rv)
+
+    def test_references_is_collapsed_on_a_foreign_key_only(self):
+        scheme = {"@id": "#cs", "@type": ["skos:ConceptScheme"], "skos:prefLabel": "S"}
+        doc = {"@id": "#root", "schema:hasPart": [dict(scheme)],
+               "a": {"@type": ["cdif:ForeignKey"], "cdif:references": dict(scheme)},
+               "b": {"@type": ["cdif:EnumerationDomain"], "cdif:references": dict(scheme)}}
+        out = collapse_reference_slots(doc)
+        self.assertEqual(out["a"]["cdif:references"], {"@id": "#cs"})
+        self.assertEqual(out["b"]["cdif:references"], scheme)
+
     def test_reference_to_root_is_collapsed(self):
         doc = {"@id": "#root", "schema:name": "Root",
                "schema:subjectOf": {"@id": "#rec", "schema:about": {"@id": "#root", "schema:name": "Root"}}}

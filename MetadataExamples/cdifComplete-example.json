@@ -383,27 +383,27 @@
         "spdx:algorithm": "SHA256",
         "spdx:checksumValue": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3"
       },
-      "cdi:isDelimited": true,
-      "cdi:isFixedWidth": false,
-      "cdi:delimiter": ",",
-      "cdi:hasHeader": true,
-      "cdi:headerRowCount": 1,
-      "cdi:arrayBase": 0,
-      "cdi:commentPrefix": "#",
-      "cdi:lineTerminator": [
+      "cdif:isDelimited": true,
+      "cdif:isFixedWidth": false,
+      "cdif:delimiter": ",",
+      "cdif:hasHeader": true,
+      "cdif:headerRowCount": 1,
+      "cdif:arrayBase": 0,
+      "cdif:commentPrefix": "#",
+      "cdif:lineTerminator": [
         "LF"
       ],
-      "cdi:quoteCharacter": "\"",
-      "cdi:skipBlankRows": false,
-      "cdi:skipDataColumns": 0,
-      "cdi:skipInitialSpace": true,
-      "cdi:skipRows": 0,
-      "cdi:escapeCharacter": "\\",
-      "cdi:headerIsCaseSensitive": false,
-      "cdi:treatConsecutiveDelimitersAsOne": false,
-      "cdi:tableDirection": "Ltr",
-      "cdi:textDirection": "Auto",
-      "cdi:trim": "Both",
+      "cdif:quoteCharacter": "\"",
+      "cdif:skipBlankRows": false,
+      "cdif:skipDataColumns": 0,
+      "cdif:skipInitialSpace": true,
+      "cdif:skipRows": 0,
+      "cdif:escapeCharacter": "\\",
+      "cdif:headerIsCaseSensitive": false,
+      "cdif:treatConsecutiveDelimitersAsOne": false,
+      "cdif:tableDirection": "Ltr",
+      "cdif:textDirection": "Auto",
+      "cdif:trim": "Both",
       "schema:additionalProperty": [
         {
           "@type": [
@@ -431,11 +431,11 @@
           "cdif:index": 0,
           "cdif:format": "string",
           "cdif:physicalDataType": "string",
-          "cdi:isRequired": true,
-          "cdi:defaultValue": "UNKNOWN",
-          "cdi:minimumLength": 3,
-          "cdi:maximumLength": 40,
-          "cdif:formats_InstanceVariable": {
+          "cdif:isRequired": true,
+          "cdif:defaultValue": "UNKNOWN",
+          "cdif:minimumLength": 3,
+          "cdif:maximumLength": 40,
+          "cdif:formatsInstanceVariable": {
             "@id": "ex:var-sampleID"
           }
         },
@@ -443,10 +443,10 @@
           "cdif:index": 1,
           "cdif:format": "decimal",
           "cdif:physicalDataType": "float64",
-          "cdi:nullSequence": "NA",
-          "cdi:isRequired": true,
-          "cdi:decimalPositions": 4,
-          "cdif:formats_InstanceVariable": {
+          "cdif:nullSequence": "NA",
+          "cdif:isRequired": true,
+          "cdif:decimalPositions": 4,
+          "cdif:formatsInstanceVariable": {
             "@id": "ex:var-concentration"
           }
         },
@@ -454,11 +454,11 @@
           "cdif:index": 2,
           "cdif:format": "decimal",
           "cdif:physicalDataType": "float64",
-          "cdi:nullSequence": "-9999",
-          "cdi:isRequired": false,
-          "cdi:decimalPositions": 4,
-          "cdi:length": 12,
-          "cdif:formats_InstanceVariable": {
+          "cdif:nullSequence": "-9999",
+          "cdif:isRequired": false,
+          "cdif:decimalPositions": 4,
+          "cdif:length": 12,
+          "cdif:formatsInstanceVariable": {
             "@id": "ex:var-uncertainty"
           }
         }
@@ -468,17 +468,17 @@
           "@id": "http://www.opengis.net/def/nil/OGC/0/missing"
         }
       ],
-      "cdi:isStructuredBy": {
+      "cdif:isStructuredBy": {
         "@id": "ex:geochem-detailed-structure",
         "@type": [
           "cdi:WideDataStructure"
         ],
-        "cdi:has_DataStructureComponent": [
+        "cdif:hasDataStructureComponent": [
           {
             "@type": [
               "cdi:IdentifierComponent"
             ],
-            "cdif:isDefinedBy_Variable": {
+            "cdif:isDefinedByRepresentedVariable": {
               "@id": "ex:var-sampleID"
             }
           },
@@ -486,7 +486,7 @@
             "@type": [
               "cdi:MeasureComponent"
             ],
-            "cdif:isDefinedBy_Variable": {
+            "cdif:isDefinedByRepresentedVariable": {
               "@id": "ex:var-concentration"
             }
           },
@@ -494,7 +494,7 @@
             "@type": [
               "cdi:AttributeComponent"
             ],
-            "cdif:isDefinedBy_Variable": {
+            "cdif:isDefinedByRepresentedVariable": {
               "@id": "ex:var-uncertainty"
             }
           }
@@ -523,19 +523,19 @@
         {
           "cdif:format": "decimal",
           "cdif:physicalDataType": "float32",
-          "cdi:locator": "/spectra/wavelength",
-          "cdi:isRequired": true,
-          "cdif:formats_InstanceVariable": {
+          "cdif:locator": "/spectra/wavelength",
+          "cdif:isRequired": true,
+          "cdif:formatsInstanceVariable": {
             "@id": "ex:var-wavelength"
           }
         },
         {
           "cdif:format": "decimal",
           "cdif:physicalDataType": "float32",
-          "cdi:locator": "/spectra/intensity",
-          "cdi:scale": 1000,
-          "cdi:isRequired": true,
-          "cdif:formats_InstanceVariable": {
+          "cdif:locator": "/spectra/intensity",
+          "cdif:scale": 1000,
+          "cdif:isRequired": true,
+          "cdif:formatsInstanceVariable": {
             "@id": "ex:var-intensity"
           }
         }
@@ -608,10 +608,10 @@
             "schema:value": 6249,
             "schema:unitText": "byte"
           },
-          "cdi:isDelimited": true,
-          "cdi:delimiter": ",",
-          "cdi:hasHeader": true,
-          "cdi:headerRowCount": 1,
+          "cdif:isDelimited": true,
+          "cdif:delimiter": ",",
+          "cdif:hasHeader": true,
+          "cdif:headerRowCount": 1,
           "schema:additionalProperty": [
             {
               "@type": [
@@ -639,8 +639,8 @@
               "cdif:index": 0,
               "cdif:format": "string",
               "cdif:physicalDataType": "string",
-              "cdi:isRequired": true,
-              "cdif:formats_InstanceVariable": {
+              "cdif:isRequired": true,
+              "cdif:formatsInstanceVariable": {
                 "@id": "ex:var-sampleID"
               }
             },
@@ -648,9 +648,9 @@
               "cdif:index": 1,
               "cdif:format": "decimal",
               "cdif:physicalDataType": "float64",
-              "cdi:nullSequence": "NA",
-              "cdi:isRequired": true,
-              "cdif:formats_InstanceVariable": {
+              "cdif:nullSequence": "NA",
+              "cdif:isRequired": true,
+              "cdif:formatsInstanceVariable": {
                 "@id": "ex:var-concentration"
               }
             },
@@ -658,9 +658,9 @@
               "cdif:index": 2,
               "cdif:format": "decimal",
               "cdif:physicalDataType": "float64",
-              "cdi:nullSequence": "NA",
-              "cdi:isRequired": false,
-              "cdif:formats_InstanceVariable": {
+              "cdif:nullSequence": "NA",
+              "cdif:isRequired": false,
+              "cdif:formatsInstanceVariable": {
                 "@id": "ex:var-uncertainty"
               }
             }
@@ -688,18 +688,18 @@
             {
               "cdif:format": "decimal",
               "cdif:physicalDataType": "float32",
-              "cdi:locator": "/spectra/wavelength",
-              "cdi:isRequired": true,
-              "cdif:formats_InstanceVariable": {
+              "cdif:locator": "/spectra/wavelength",
+              "cdif:isRequired": true,
+              "cdif:formatsInstanceVariable": {
                 "@id": "ex:var-wavelength"
               }
             },
             {
               "cdif:format": "decimal",
               "cdif:physicalDataType": "float32",
-              "cdi:locator": "/spectra/intensity",
-              "cdi:isRequired": true,
-              "cdif:formats_InstanceVariable": {
+              "cdif:locator": "/spectra/intensity",
+              "cdif:isRequired": true,
+              "cdif:formatsInstanceVariable": {
                 "@id": "ex:var-intensity"
               }
             }
@@ -813,17 +813,17 @@
             "schema:encodingFormat": [
               "text/csv"
             ],
-            "cdi:isDelimited": true,
-            "cdi:delimiter": ",",
-            "cdi:hasHeader": true,
-            "cdi:headerRowCount": 1,
+            "cdif:isDelimited": true,
+            "cdif:delimiter": ",",
+            "cdif:hasHeader": true,
+            "cdif:headerRowCount": 1,
             "cdif:hasPhysicalMapping": [
               {
                 "cdif:index": 0,
                 "cdif:format": "decimal",
                 "cdif:physicalDataType": "float64",
-                "cdi:isRequired": true,
-                "cdif:formats_InstanceVariable": {
+                "cdif:isRequired": true,
+                "cdif:formatsInstanceVariable": {
                   "@id": "ex:var-concentration"
                 }
               },
@@ -831,8 +831,8 @@
                 "cdif:index": 1,
                 "cdif:format": "decimal",
                 "cdif:physicalDataType": "float64",
-                "cdi:isRequired": false,
-                "cdif:formats_InstanceVariable": {
+                "cdif:isRequired": false,
+                "cdif:formatsInstanceVariable": {
                   "@id": "ex:var-uncertainty"
                 }
               }

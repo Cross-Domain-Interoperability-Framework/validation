@@ -56,55 +56,67 @@
       "dcterms:conformsTo": [
         "https://github.com/XraySpectroscopy/XAS-Data-Interchange/blob/master/specification/spec.md"
       ],
-      "cdi:allowsDuplicates": false,
-      "cdi:isStructuredBy": {
+      "cdif:hasPhysicalMapping": [
+        {
+          "@type": [
+            "cdif:TextMapping"
+          ],
+          "cdif:index": 1,
+          "cdif:length": 12,
+          "cdif:formatsInstanceVariable": {
+            "@id": "xas:monochromatorEnergyVariable"
+          }
+        },
+        {
+          "@type": [
+            "cdif:TextMapping"
+          ],
+          "cdif:index": 3,
+          "cdif:length": 13,
+          "cdif:formatsInstanceVariable": {
+            "@id": "xas:incidentIntensityVariable"
+          }
+        },
+        {
+          "@type": [
+            "cdif:TextMapping"
+          ],
+          "cdif:index": 2,
+          "cdif:length": 12,
+          "cdif:formatsInstanceVariable": {
+            "@id": "xas:transmittedIntensityVariable"
+          }
+        }
+      ],
+      "cdif:isStructuredBy": {
         "@type": "cdi:WideDataStructure",
-        "cdi:has_DataStructureComponent": [
+        "cdif:hasDataStructureComponent": [
           {
             "@type": "cdi:IdentifierComponent",
-            "cdif:isDefinedBy_RepresentedVariable": {
+            "cdif:isDefinedByRepresentedVariable": {
               "@id": "xas:monochromatorEnergyVariable"
-            },
-            "cdif:formats_InstanceVariable": {
-              "@id": "xas:monochromatorEnergyVariable"
-            },
-            "cdi:has": {
-              "@type": "cdi:ValueMapping",
-              "cdif:index": 1,
-              "cdi:length": 12
             }
           },
           {
             "@type": "cdi:MeasureComponent",
-            "cdif:formats_InstanceVariable": {
+            "cdif:isDefinedByRepresentedVariable": {
               "@id": "xas:incidentIntensityVariable"
-            },
-            "cdi:has": {
-              "@type": "cdi:ValueMapping",
-              "cdif:index": 3,
-              "cdi:length": 13
             }
           },
           {
             "@type": "cdi:MeasureComponent",
-            "cdif:formats_InstanceVariable": {
+            "cdif:isDefinedByRepresentedVariable": {
               "@id": "xas:transmittedIntensityVariable"
-            },
-            "cdi:has": {
-              "@type": "cdi:ValueMapping",
-              "cdif:index": 2,
-              "cdi:length": 12
             }
           }
         ],
-        "cdi:allowsDuplicates": false,
-        "cdi:arrayBase": 1,
-        "cdi:commentPrefix": "#",
-        "cdi:hasHeader": true,
-        "cdi:headerRowCount": 27,
-        "cdi:skipInitialSpace": true,
-        "cdi:isDelimited": false,
-        "cdi:isFixedWidth": true,
+        "cdif:arrayBase": 1,
+        "cdif:commentPrefix": "#",
+        "cdif:hasHeader": true,
+        "cdif:headerRowCount": 27,
+        "cdif:skipInitialSpace": true,
+        "cdif:isDelimited": false,
+        "cdif:isFixedWidth": true,
         "cdifq:nColumns": 3,
         "cdifq:nRows": 469
       }

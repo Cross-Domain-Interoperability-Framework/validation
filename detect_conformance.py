@@ -166,19 +166,11 @@ CONFORMANCE_CLASSES = [
         # link to a DataStructure node, or a node typed as one of the DDI-CDI
         # structure classes.
         #
-        # cdi:, not cdif:. The property takes a canonical DDI-CDI structure
-        # (cdi:LongDataStructure and friends, carrying
-        # cdi:has_DataStructureComponent), so the namespace policy puts it in
-        # cdi:. A cdif:isStructuredBy spelling existed in one unreferenced
-        # building block and had spread to a mapping table and one record; all
-        # were migrated and the block retired, so testing it here would only
-        # keep a dead IRI alive.
-        #
         # cdi:DataStructure sits alongside the three specialisations. It is one
         # of the profile's four variants and was missing here, so a record
         # using the base class went undetected.
         "presence": """ASK {
-            { ?x cdi:isStructuredBy ?s }
+            { ?x cdif:isStructuredBy ?s }
             UNION { ?n a cdi:DataStructure }
             UNION { ?n a cdi:LongDataStructure }
             UNION { ?n a cdi:WideDataStructure }

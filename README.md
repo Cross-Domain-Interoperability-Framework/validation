@@ -623,7 +623,7 @@ The 2026 schema adds support for:
 
 **Variables (`schema:variableMeasured`):**
 - Items are `anyOf` PropertyValue-based (`cdifVariableMeasured`) or `schema:StatisticalVariable`
-- **PropertyValue variables**: typed as `schema:PropertyValue` with DDI-CDI extensions (`cdi:hasIntendedDataType`, `cdif:simpleUnitOfMeasure`, `cdi:describedUnitOfMeasure`, `cdif:uses`, `cdif:role`)
+- **PropertyValue variables**: typed as `schema:PropertyValue` with DDI-CDI extensions (`cdif:hasIntendedDataType`, `cdif:simpleUnitOfMeasure`, `cdif:describedUnitOfMeasure`, `cdif:uses`, `cdif:role`)
 - `cdif:role` -- enum: `UnitIdentifier`, `Measure`, `Attribute`, `Dimension`, `Descriptor`, `ReferenceVariable`
 - **StatisticalVariable**: typed as `schema:StatisticalVariable` with `schema:statType`, `schema:measuredProperty` (required)
 - `cdif:physicalDataType` is required at the **data description level** (CDIFDataDescription/CDIFcomplete profiles), not at discovery level
@@ -632,7 +632,7 @@ The 2026 schema adds support for:
 - `cdi:StructuredDataSet` - For structured formats (JSON, XML, HDF5, NetCDF)
 - `cdi:TabularTextDataSet` - For tabular text (wide format) with CSVW properties:
   - `csvw:delimiter`, `csvw:header`, `csvw:headerRowCount`
-  - `cdi:isDelimited` OR `cdi:isFixedWidth`
+  - `cdif:isDelimited` OR `cdif:isFixedWidth`
   - `cdif:hasPhysicalMapping` - Links variables to physical representation
 - `cdi:LongDataSet` - For long/narrow data format where each row is a single observation.
   The dedicated `cdifLongData` building block was retired on 2026-09-05 and the graph schema has

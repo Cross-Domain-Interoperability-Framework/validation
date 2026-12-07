@@ -9,12 +9,6 @@
   "@type": [
     "cdi:DimensionalDataStructure"
   ],
-  "cdi:identifier": {
-    "@type": [
-      "cdi:Identifier"
-    ],
-    "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure"
-  },
   "schema:name": "Logical data structure of the MMS4 HPCA burst L2 ion CDF granules (DDI-CDI DimensionalDataStructure)",
   "schema:description": "Heterogeneous dimensional structure of each CDF granule. Dimensions: time (record), elevation anode (16), energy step (63), azimuth within half-spin (16), and field-vector component (4). Each measure lists the dimensions it actually spans via cdif:dimensionedBy; e.g. species fluxes/PSDs are time x anode x energy, per-sweep data quality is time only, the energy table is time x energy, and the B-field is time x component. Measures reference the schema:variableMeasured InstanceVariables of the dataset by @id. Physical (byte-level) representation is on the CDF distribution's cdi:hasPhysicalMapping.",
   "dcterms:conformsTo": [
@@ -28,123 +22,69 @@
   "cdif:semantic": [
     "dimensional-cube"
   ],
-  "cdi:uses": [
+  "cdif:hasDataStructureComponent": [
     {
       "@type": [
-        "cdi:DimensionGroup"
+        "cdi:DimensionComponent"
       ],
-      "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dimGroup/recordDimensions",
-      "cdi:name": [
-        {
-          "@type": [
-            "cdi:ObjectName"
-          ],
-          "cdi:name": "HPCArecordDimensions"
-        }
+      "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/time",
+      "schema:name": "Epoch (record time, TT2000)",
+      "schema:description": "Record dimension: one time step per HPCA half-spin (nominal 0.625 s cadence).",
+      "cdif:isDefinedByRepresentedVariable": {
+        "@id": "https://doi.org/10.48322/6cfb-rq65#var-Epoch"
+      }
+    },
+    {
+      "@type": [
+        "cdi:DimensionComponent"
       ],
-      "cdi:has": [
-        {
-          "@type": [
-            "cdi:DimensionComponent"
-          ],
-          "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/time",
-          "cdi:identifier": {
-            "@type": [
-              "cdi:Identifier"
-            ],
-            "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/time"
-          },
-          "schema:name": "Epoch (record time, TT2000)",
-          "schema:description": "Record dimension: one time step per HPCA half-spin (nominal 0.625 s cadence).",
-          "cdi:isDefinedBy": {
-            "@id": "https://doi.org/10.48322/6cfb-rq65#var-Epoch"
-          }
-        },
-        {
-          "@type": [
-            "cdi:DimensionComponent"
-          ],
-          "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/anode",
-          "cdi:identifier": {
-            "@type": [
-              "cdi:Identifier"
-            ],
-            "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/anode"
-          },
-          "schema:name": "Elevation anode index",
-          "schema:description": "16 elevation anodes.",
-          "cdif:extent": 16,
-          "cdi:isDefinedBy": {
-            "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_polar_anode_number"
-          }
-        },
-        {
-          "@type": [
-            "cdi:DimensionComponent"
-          ],
-          "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/energy",
-          "cdi:identifier": {
-            "@type": [
-              "cdi:Identifier"
-            ],
-            "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/energy"
-          },
-          "schema:name": "Energy step index",
-          "schema:description": "63 energy steps (values in mms4_hpca_ion_energy, sweep-table dependent).",
-          "cdif:extent": 63,
-          "cdi:isDefinedBy": {
-            "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_energy_step_number"
-          }
-        },
-        {
-          "@type": [
-            "cdi:DimensionComponent"
-          ],
-          "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/azimuth",
-          "cdi:identifier": {
-            "@type": [
-              "cdi:Identifier"
-            ],
-            "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/azimuth"
-          },
-          "schema:name": "Azimuth index within half-spin",
-          "schema:description": "16 azimuths per half-spin.",
-          "cdif:extent": 16,
-          "cdi:isDefinedBy": {
-            "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_azimuth_index"
-          }
-        },
-        {
-          "@type": [
-            "cdi:DimensionComponent"
-          ],
-          "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/fieldComp",
-          "cdi:identifier": {
-            "@type": [
-              "cdi:Identifier"
-            ],
-            "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/fieldComp"
-          },
-          "schema:name": "Field vector component",
-          "schema:description": "4-element vector: X, Y, Z, magnitude.",
-          "cdif:extent": 4
-        }
-      ]
-    }
-  ],
-  "cdi:has_DataStructureComponent": [
+      "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/anode",
+      "schema:name": "Elevation anode index",
+      "schema:description": "16 elevation anodes.",
+      "cdif:extent": 16,
+      "cdif:isDefinedByRepresentedVariable": {
+        "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_polar_anode_number"
+      }
+    },
+    {
+      "@type": [
+        "cdi:DimensionComponent"
+      ],
+      "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/energy",
+      "schema:name": "Energy step index",
+      "schema:description": "63 energy steps (values in mms4_hpca_ion_energy, sweep-table dependent).",
+      "cdif:extent": 63,
+      "cdif:isDefinedByRepresentedVariable": {
+        "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_energy_step_number"
+      }
+    },
+    {
+      "@type": [
+        "cdi:DimensionComponent"
+      ],
+      "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/azimuth",
+      "schema:name": "Azimuth index within half-spin",
+      "schema:description": "16 azimuths per half-spin.",
+      "cdif:extent": 16,
+      "cdif:isDefinedByRepresentedVariable": {
+        "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_azimuth_index"
+      }
+    },
+    {
+      "@type": [
+        "cdi:DimensionComponent"
+      ],
+      "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/dim/fieldComp",
+      "schema:name": "Field vector component",
+      "schema:description": "4-element vector: X, Y, Z, magnitude.",
+      "cdif:extent": 4
+    },
     {
       "@type": [
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_MINUS",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_MINUS"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-Epoch_MINUS"
       },
       "cdif:dimensionedBy": [
@@ -162,13 +102,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_PLUS",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_PLUS"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-Epoch_PLUS"
       },
       "cdif:dimensionedBy": [
@@ -186,13 +120,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_azimuth_decimation_factor",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_azimuth_decimation_factor"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_azimuth_decimation_factor"
       },
       "cdif:dimensionedBy": [
@@ -210,13 +138,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_polar_decimation_factor",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_polar_decimation_factor"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_polar_decimation_factor"
       },
       "cdif:dimensionedBy": [
@@ -234,13 +156,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_energy_decimation_factor",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_energy_decimation_factor"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_energy_decimation_factor"
       },
       "cdif:dimensionedBy": [
@@ -258,13 +174,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_sweep_table_number",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_sweep_table_number"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_sweep_table_number"
       },
       "cdif:dimensionedBy": [
@@ -282,13 +192,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_start_azimuth",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_start_azimuth"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_start_azimuth"
       },
       "cdif:dimensionedBy": [
@@ -306,13 +210,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_science_mode",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_science_mode"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_science_mode"
       },
       "cdif:dimensionedBy": [
@@ -330,13 +228,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_ion_energy",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_ion_energy"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_ion_energy"
       },
       "cdif:dimensionedBy": [
@@ -357,13 +249,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_hplus_flux",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_hplus_flux"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_hplus_flux"
       },
       "cdif:dimensionedBy": [
@@ -387,13 +273,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_hplus_phase_space_density",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_hplus_phase_space_density"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_hplus_phase_space_density"
       },
       "cdif:dimensionedBy": [
@@ -417,13 +297,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_hplus_data_quality",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_hplus_data_quality"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_hplus_data_quality"
       },
       "cdif:dimensionedBy": [
@@ -441,13 +315,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplus_flux",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplus_flux"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_heplus_flux"
       },
       "cdif:dimensionedBy": [
@@ -471,13 +339,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplus_phase_space_density",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplus_phase_space_density"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_heplus_phase_space_density"
       },
       "cdif:dimensionedBy": [
@@ -501,13 +363,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplus_data_quality",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplus_data_quality"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_heplus_data_quality"
       },
       "cdif:dimensionedBy": [
@@ -525,13 +381,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplusplus_flux",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplusplus_flux"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_heplusplus_flux"
       },
       "cdif:dimensionedBy": [
@@ -555,13 +405,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplusplus_phase_space_density",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplusplus_phase_space_density"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_heplusplus_phase_space_density"
       },
       "cdif:dimensionedBy": [
@@ -585,13 +429,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplusplus_data_quality",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplusplus_data_quality"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_heplusplus_data_quality"
       },
       "cdif:dimensionedBy": [
@@ -609,13 +447,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_oplus_flux",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_oplus_flux"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_oplus_flux"
       },
       "cdif:dimensionedBy": [
@@ -639,13 +471,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_oplus_phase_space_density",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_oplus_phase_space_density"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_oplus_phase_space_density"
       },
       "cdif:dimensionedBy": [
@@ -669,13 +495,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_oplus_data_quality",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_oplus_data_quality"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_oplus_data_quality"
       },
       "cdif:dimensionedBy": [
@@ -693,13 +513,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_B_GSE_sweep_avg",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_B_GSE_sweep_avg"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_B_GSE_sweep_avg"
       },
       "cdif:dimensionedBy": [
@@ -720,13 +534,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_B_GSM_sweep_avg",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_B_GSM_sweep_avg"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_B_GSM_sweep_avg"
       },
       "cdif:dimensionedBy": [
@@ -747,13 +555,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_Angles",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_Angles"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-Epoch_Angles"
       },
       "cdif:dimensionedBy": [
@@ -771,13 +573,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_MINUS_Angles",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_MINUS_Angles"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-Epoch_MINUS_Angles"
       },
       "cdif:dimensionedBy": [
@@ -795,13 +591,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_PLUS_Angles",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_PLUS_Angles"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-Epoch_PLUS_Angles"
       },
       "cdif:dimensionedBy": [
@@ -819,13 +609,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_azimuth_angles_degrees",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_azimuth_angles_degrees"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_azimuth_angles_degrees"
       },
       "cdif:dimensionedBy": [
@@ -849,13 +633,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_azimuth_angles_per_ev_degrees",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_azimuth_angles_per_ev_degrees"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_azimuth_angles_per_ev_degrees"
       },
       "cdif:dimensionedBy": [
@@ -879,13 +657,7 @@
         "cdi:MeasureComponent"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_centroid_elevation_angle",
-      "cdi:identifier": {
-        "@type": [
-          "cdi:Identifier"
-        ],
-        "cdi:uri": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_centroid_elevation_angle"
-      },
-      "cdi:isDefinedBy": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#var-mms4_hpca_centroid_elevation_angle"
       },
       "cdif:dimensionedBy": [
@@ -908,8 +680,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/Epoch_MINUS",
-      "cdi:value": 0,
-      "cdi:indexes": {
+      "cdif:value": 0,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_MINUS"
       }
     },
@@ -918,8 +690,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/Epoch_PLUS",
-      "cdi:value": 1,
-      "cdi:indexes": {
+      "cdif:value": 1,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_PLUS"
       }
     },
@@ -928,8 +700,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_azimuth_decimation_factor",
-      "cdi:value": 2,
-      "cdi:indexes": {
+      "cdif:value": 2,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_azimuth_decimation_factor"
       }
     },
@@ -938,8 +710,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_polar_decimation_factor",
-      "cdi:value": 3,
-      "cdi:indexes": {
+      "cdif:value": 3,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_polar_decimation_factor"
       }
     },
@@ -948,8 +720,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_energy_decimation_factor",
-      "cdi:value": 4,
-      "cdi:indexes": {
+      "cdif:value": 4,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_energy_decimation_factor"
       }
     },
@@ -958,8 +730,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_sweep_table_number",
-      "cdi:value": 5,
-      "cdi:indexes": {
+      "cdif:value": 5,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_sweep_table_number"
       }
     },
@@ -968,8 +740,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_start_azimuth",
-      "cdi:value": 6,
-      "cdi:indexes": {
+      "cdif:value": 6,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_start_azimuth"
       }
     },
@@ -978,8 +750,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_science_mode",
-      "cdi:value": 7,
-      "cdi:indexes": {
+      "cdif:value": 7,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_science_mode"
       }
     },
@@ -988,8 +760,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_ion_energy",
-      "cdi:value": 8,
-      "cdi:indexes": {
+      "cdif:value": 8,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_ion_energy"
       }
     },
@@ -998,8 +770,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_hplus_flux",
-      "cdi:value": 9,
-      "cdi:indexes": {
+      "cdif:value": 9,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_hplus_flux"
       }
     },
@@ -1008,8 +780,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_hplus_phase_space_density",
-      "cdi:value": 10,
-      "cdi:indexes": {
+      "cdif:value": 10,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_hplus_phase_space_density"
       }
     },
@@ -1018,8 +790,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_hplus_data_quality",
-      "cdi:value": 11,
-      "cdi:indexes": {
+      "cdif:value": 11,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_hplus_data_quality"
       }
     },
@@ -1028,8 +800,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_heplus_flux",
-      "cdi:value": 12,
-      "cdi:indexes": {
+      "cdif:value": 12,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplus_flux"
       }
     },
@@ -1038,8 +810,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_heplus_phase_space_density",
-      "cdi:value": 13,
-      "cdi:indexes": {
+      "cdif:value": 13,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplus_phase_space_density"
       }
     },
@@ -1048,8 +820,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_heplus_data_quality",
-      "cdi:value": 14,
-      "cdi:indexes": {
+      "cdif:value": 14,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplus_data_quality"
       }
     },
@@ -1058,8 +830,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_heplusplus_flux",
-      "cdi:value": 15,
-      "cdi:indexes": {
+      "cdif:value": 15,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplusplus_flux"
       }
     },
@@ -1068,8 +840,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_heplusplus_phase_space_density",
-      "cdi:value": 16,
-      "cdi:indexes": {
+      "cdif:value": 16,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplusplus_phase_space_density"
       }
     },
@@ -1078,8 +850,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_heplusplus_data_quality",
-      "cdi:value": 17,
-      "cdi:indexes": {
+      "cdif:value": 17,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_heplusplus_data_quality"
       }
     },
@@ -1088,8 +860,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_oplus_flux",
-      "cdi:value": 18,
-      "cdi:indexes": {
+      "cdif:value": 18,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_oplus_flux"
       }
     },
@@ -1098,8 +870,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_oplus_phase_space_density",
-      "cdi:value": 19,
-      "cdi:indexes": {
+      "cdif:value": 19,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_oplus_phase_space_density"
       }
     },
@@ -1108,8 +880,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_oplus_data_quality",
-      "cdi:value": 20,
-      "cdi:indexes": {
+      "cdif:value": 20,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_oplus_data_quality"
       }
     },
@@ -1118,8 +890,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_B_GSE_sweep_avg",
-      "cdi:value": 21,
-      "cdi:indexes": {
+      "cdif:value": 21,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_B_GSE_sweep_avg"
       }
     },
@@ -1128,8 +900,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_B_GSM_sweep_avg",
-      "cdi:value": 22,
-      "cdi:indexes": {
+      "cdif:value": 22,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_B_GSM_sweep_avg"
       }
     },
@@ -1138,8 +910,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/Epoch_Angles",
-      "cdi:value": 23,
-      "cdi:indexes": {
+      "cdif:value": 23,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_Angles"
       }
     },
@@ -1148,8 +920,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/Epoch_MINUS_Angles",
-      "cdi:value": 24,
-      "cdi:indexes": {
+      "cdif:value": 24,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_MINUS_Angles"
       }
     },
@@ -1158,8 +930,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/Epoch_PLUS_Angles",
-      "cdi:value": 25,
-      "cdi:indexes": {
+      "cdif:value": 25,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/Epoch_PLUS_Angles"
       }
     },
@@ -1168,8 +940,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_azimuth_angles_degrees",
-      "cdi:value": 26,
-      "cdi:indexes": {
+      "cdif:value": 26,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_azimuth_angles_degrees"
       }
     },
@@ -1178,8 +950,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_azimuth_angles_per_ev_degrees",
-      "cdi:value": 27,
-      "cdi:indexes": {
+      "cdif:value": 27,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_azimuth_angles_per_ev_degrees"
       }
     },
@@ -1188,8 +960,8 @@
         "cdi:ComponentPosition"
       ],
       "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/pos/mms4_hpca_centroid_elevation_angle",
-      "cdi:value": 28,
-      "cdi:indexes": {
+      "cdif:value": 28,
+      "cdif:indexes": {
         "@id": "https://doi.org/10.48322/6cfb-rq65#cdf-structure/measure/mms4_hpca_centroid_elevation_angle"
       }
     }

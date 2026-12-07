@@ -112,6 +112,15 @@ ARRAY_PROPERTIES = [
     'cdif:appliesTo',
     'cdif:indexedBy',
     'cdif:statistics',
+    # 2.0 property names (D29, D41). The spellings above stay for 1.1 documents.
+    'cdif:hasDataStructureComponent',
+    'cdif:hasForeignKey',
+    'cdif:hasStatistics',
+    'cdif:hasCategoryStatistics',
+    'cdif:usesConcept',
+    'cdif:takesSentinelValuesFrom',
+    'cdif:statistic',
+    'cdif:lineTerminator',
     # SKOS properties (codelist / conceptscheme profiles)
     'skos:hasTopConcept',
     'skos:inScheme',
@@ -375,7 +384,19 @@ REFERENCE_ONLY_KEYS = (
     # document is held as cdif:has_PrimaryKey (or cdif:hasPrimaryKey) on the
     # referenced data, and framing embeds a second copy here.
     'cdif:references_PrimaryKey',
+    # 2.0 spellings (D29, D41) of the names above.
+    'cdif:refersTo', 'cdif:formatsInstanceVariable', 'cdif:indexes',
 )
+
+# 2.0 gave two of those names a second use (D03, D04), so they are reference-only
+# on one class and ordinary links elsewhere: a data structure component may
+# define its variable inline under cdif:isDefinedByRepresentedVariable, and an
+# EnumerationDomain may inline its concept scheme under cdif:references.
+# {property: class of the node on which it is reference-only}
+CLASS_REFERENCE_ONLY_KEYS = {
+    'cdif:isDefinedByRepresentedVariable': 'InstanceVariable',
+    'cdif:references': 'ForeignKey',
+}
 
 # Keys the (bare-structure) schema requires as arrays but framing collapses to a
 # scalar / single object when there is exactly one value.
@@ -406,8 +427,11 @@ def collapse_reference_slots(tree, keys=REFERENCE_ONLY_KEYS):
         elif isinstance(o, dict):
             if '@id' in o and len(o) > 1:
                 kept.setdefault(o['@id'], []).append(set(o))
+            types = o.get('@type')
+            types = {_local_name(t) for t in (types if isinstance(types, list) else [types])
+                     if isinstance(t, str)}
             for k, v in o.items():
-                if k not in keys:
+                if k not in keys and CLASS_REFERENCE_ONLY_KEYS.get(k) not in types:
                     scan(v)
                     continue
                 slots = ([(v, i, x) for i, x in enumerate(v)]
@@ -473,7 +497,7 @@ def _normalize_structure_subtrees(obj):
     if isinstance(obj, dict):
         out = {}
         for k, v in obj.items():
-            if k == 'cdi:isStructuredBy':
+            if k in ('cdif:isStructuredBy', 'cdi:isStructuredBy'):
                 out[k] = normalize_bare_structure(v)
             else:
                 out[k] = _normalize_structure_subtrees(v)

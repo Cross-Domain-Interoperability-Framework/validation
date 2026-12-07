@@ -699,21 +699,21 @@ def build_type_media_object(loader, bb_dir):
                 }
             },
             # --- Optional cdifTabularData properties (from cdifTabularDataSchema) ---
-            "cdi:arrayBase": {"type": "integer"},
-            "cdi:commentPrefix": {"type": "string"},
-            "cdi:delimiter": {"type": "string"},
-            "cdi:hasHeader": {"type": "boolean"},
-            "cdi:headerRowCount": {"type": "integer", "minimum": 0, "default": 1},
-            "cdi:isDelimited": {"type": "boolean"},
-            "cdi:isFixedWidth": {"type": "boolean"},
-            # canonical cdi:lineTerminator is array<string>, not the scalar
+            "cdif:arrayBase": {"type": "integer"},
+            "cdif:commentPrefix": {"type": "string"},
+            "cdif:delimiter": {"type": "string"},
+            "cdif:hasHeader": {"type": "boolean"},
+            "cdif:headerRowCount": {"type": "integer", "minimum": 0, "default": 1},
+            "cdif:isDelimited": {"type": "boolean"},
+            "cdif:isFixedWidth": {"type": "boolean"},
+            # canonical cdif:lineTerminator is array<string>, not the scalar
             # enum csvw:lineTerminators used here before 2026-10-05
-            "cdi:lineTerminator": {"type": "array", "items": {"type": "string"}},
-            "cdi:quoteCharacter": {"type": "string", "default": "\""},
-            "cdi:skipBlankRows": {"type": "boolean", "default": False},
-            "cdi:skipDataColumns": {"type": "integer", "default": 0},
-            "cdi:skipInitialSpace": {"type": "boolean", "default": True},
-            "cdi:skipRows": {"type": "integer", "default": 0},
+            "cdif:lineTerminator": {"type": "array", "items": {"type": "string"}},
+            "cdif:quoteCharacter": {"type": "string", "default": "\""},
+            "cdif:skipBlankRows": {"type": "boolean", "default": False},
+            "cdif:skipDataColumns": {"type": "integer", "default": 0},
+            "cdif:skipInitialSpace": {"type": "boolean", "default": True},
+            "cdif:skipRows": {"type": "integer", "default": 0},
             "countRows": {"type": "integer"},
             "countColumns": {"type": "integer"},
             # --- Optional cdifDataCube locator extension ---
@@ -726,7 +726,7 @@ def build_type_media_object(loader, bb_dir):
                         {
                             "type": "object",
                             "properties": {
-                                "cdi:locator": {
+                                "cdif:locator": {
                                     "type": "string",
                                     "description": "String to locate values of the variable in a structured dataset."
                                 }
