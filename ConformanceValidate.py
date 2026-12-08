@@ -317,12 +317,14 @@ def validate_with_shacl(doc, shacl_text):
                  "skipped": True}]
 
     try:
+        # No inference: "rdfs" types every node rdfs:Resource, which makes "exactly one type"
+        # and "untyped reference" rules report false violations.
         _conforms, results_graph, _txt = shacl_validate(
             json.dumps(doc),
             shacl_graph=shacl_text,
             data_graph_format="json-ld",
             shacl_graph_format="turtle",
-            inference="rdfs",
+            inference="none",
             advanced=True,
         )
     except Exception as e:

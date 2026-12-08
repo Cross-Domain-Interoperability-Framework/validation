@@ -445,9 +445,11 @@ def detect_cdif_conformance(doc, bb_dir=None, do_shacl=True, verbose=False,
         if do_shacl and cls["shacl"] and resolver is not None:
             shapes_ttl = resolver.get(cls["shacl"])
             if shapes_ttl:
+                # No inference: "rdfs" types every node rdfs:Resource, which makes "exactly one type"
+                # and "untyped reference" rules report false violations.
                 _conforms, results_graph, _t = shacl_validate(
                     graph, shacl_graph=shapes_ttl,
-                    shacl_graph_format="turtle", inference="rdfs",
+                    shacl_graph_format="turtle", inference="none",
                     advanced=True)
                 # Only sh:Violation blocks declaration; sh:Warning / sh:Info are
                 # advisory (consistent with CDIF's severity policy).
@@ -632,9 +634,11 @@ def detect_domain_conformance(doc, prior_uris, bb_dir, manage_prefix=GEOCHEM_BAS
         ttl = resolver.get(c["shacl"])
         if not ttl:
             return True, None
+        # No inference: "rdfs" types every node rdfs:Resource, which makes "exactly one type"
+        # and "untyped reference" rules report false violations.
         _conf, rg, _t = shacl_validate(graph, shacl_graph=ttl,
                                        shacl_graph_format="turtle",
-                                       inference="rdfs", advanced=True)
+                                       inference="none", advanced=True)
         sh = rdflib.Namespace("http://www.w3.org/ns/shacl#")
         viol = list(rg.triples((None, sh.resultSeverity, sh.Violation)))
         return (not viol), (f"{len(viol)} SHACL violation(s)" if viol else None)

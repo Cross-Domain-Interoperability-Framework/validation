@@ -787,10 +787,12 @@ def validate_shacl(bb, verbose=False):
         examples_tested += 1
 
         try:
+            # No inference: "rdfs" types every node rdfs:Resource, which makes "exactly one type"
+            # and "untyped reference" rules report false violations.
             conforms, report_graph, report_text = pyshacl.validate(
                 data_graph,
                 shacl_graph=shapes_graph,
-                inference="rdfs",
+                inference="none",
                 advanced=True,
             )
         except Exception as e:

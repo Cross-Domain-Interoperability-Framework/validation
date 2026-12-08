@@ -136,10 +136,12 @@ def generate_report(data_path, shapes_path, verbose=False):
         print(f"Shapes graph: {len(shapes_graph)} triples", file=sys.stderr)
 
     # Run validation
+    # No inference: "rdfs" types every node rdfs:Resource, which makes "exactly one type"
+    # and "untyped reference" rules report false violations.
     conforms, report_graph, report_text = pyshacl.validate(
         data_graph,
         shacl_graph=shapes_graph,
-        inference="rdfs",
+        inference="none",
         advanced=True,
     )
 
