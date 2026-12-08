@@ -48,9 +48,9 @@ PROFILES = [
     ("manifest", "1.1"),
     ("conceptscheme", "1.1"),
     ("codelist", "1.1"),
-    # provenance/1.1 is deliberately absent: profile-provenance is still in
-    # review, has no v1.1.0 tag, and its Pages source is its review branch. Add
-    # it here when it is released.
+    # provenance/1.0 is deliberately absent: profile-provenance has never been
+    # released (its first release will be 1.0), has no v1.0.0 tag, and its Pages
+    # source is its draft main branch. Add it here when it is released.
     #
     # The XAS tiers live on metadataBuildingBlocks main, with superseded
     # versions pinned to commits, and their schemas name their own URI.

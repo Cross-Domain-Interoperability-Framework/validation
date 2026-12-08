@@ -179,8 +179,8 @@ CONFORMANCE_CLASSES = [
         "shacl": "cdifDataType/cdifDataStructureComponent/rules.shacl",
     },
     {
-        "uri": "https://w3id.org/cdif/provenance/2.0",
-        "replaces": ["https://w3id.org/cdif/provenance/1.1", "https://w3id.org/cdif/provenance/1.0"],
+        "uri": "https://w3id.org/cdif/provenance/1.0",
+        "replaces": ["https://w3id.org/cdif/provenance/2.0", "https://w3id.org/cdif/provenance/1.1"],
         # NOT merely prov:wasGeneratedBy (that minimal prov:Activity + prov:used
         # is declared in cdifCore). The cdifProv class is marked by a dual-typed
         # prov:Activity + schema:Action with at least one of schema:instrument,

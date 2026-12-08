@@ -35,13 +35,15 @@ CDIF_MODULES = [
     "https://w3id.org/cdif/discovery/2.0",
     "https://w3id.org/cdif/data_description/2.0",
     "https://w3id.org/cdif/data_structure/2.0",
-    "https://w3id.org/cdif/provenance/2.0",
+    "https://w3id.org/cdif/provenance/1.0",
 ]
 
 # The same five classes named by the versions 2.0 replaces. Building blocks
 # pinned to a CDIF 1.1 release spell their requires this way, so stage 2 must
-# treat these as claims to the same classes stage 1 declares at 2.0.
-CDIF_MODULES_1_1 = [u.replace("/2.0", "/1.1") for u in CDIF_MODULES]
+# treat these as claims to the same classes stage 1 declares at 2.0
+# (provenance/1.0 is the unreleased first version, and replaces provenance/1.1).
+CDIF_MODULES_1_1 = [u.replace("/2.0", "/1.1").replace("/provenance/1.0", "/provenance/1.1")
+                    for u in CDIF_MODULES]
 
 
 def _ask(body):
