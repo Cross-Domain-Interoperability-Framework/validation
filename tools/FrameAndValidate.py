@@ -121,6 +121,12 @@ ARRAY_PROPERTIES = [
     'cdif:takesSentinelValuesFrom',
     'cdif:statistic',
     'cdif:lineTerminator',
+    # Arrays since the accepted toolkit decisions (mBB #191; S35, S46, C5). Each is
+    # type: array at every site that declares it.
+    'schema:termsOfService',
+    'geosparql:asWKT',
+    'cdif:usesDimensionGroup',
+    'cdif:hasDimensionComponent',
     # SKOS properties (codelist / conceptscheme profiles)
     'skos:hasTopConcept',
     'skos:inScheme',
