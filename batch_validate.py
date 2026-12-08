@@ -178,6 +178,8 @@ def run_json_schema_validation(filepath):
     profiles = res.get("profiles", [])
     if not profiles:
         return False, "No CDIF conformsTo profiles declared in catalog record"
+    if CV.nothing_checked(res):
+        return False, CV.NOTHING_CHECKED
     failed = [p for p in profiles if p["schema"]["status"] in ("failed", "error")]
     if failed:
         msgs = [f"{_short(p['uri'])}: {e.get('message', e)}"
@@ -264,7 +266,7 @@ def main():
                 print(f"  JSON Schema: PASS")
             else:
                 schema_fail += 1
-                errors = extract_errors(js_output)
+                errors = extract_errors(js_output) or [js_output]
                 print(f"  JSON Schema: FAIL")
                 for e in errors:
                     print(f"    {e}")
@@ -273,9 +275,12 @@ def main():
             sh_violations = None
             sh_warnings = 0
             sh_infos = 0
-            if any(fname.endswith(s) for s in SHACL_EXCLUDE_SUFFIXES):
+            generated = any(fname.endswith(s) for s in SHACL_EXCLUDE_SUFFIXES)
+            unchecked = CV.nothing_checked(_conformance(filepath))
+            if generated or unchecked:
                 shacl_skip += 1
-                print(f"  SHACL:       SKIP (generated output)")
+                reason = "generated output" if generated else "no shapes for its profiles"
+                print(f"  SHACL:       SKIP ({reason})")
             else:
                 sh_violations, sh_warnings, sh_infos, sh_output = run_shacl_validation(filepath)
                 if sh_violations < 0:
@@ -298,7 +303,7 @@ def main():
                     shacl_clean += 1
                     print(f"  SHACL:       PASS (clean)")
 
-            shacl_skipped = any(fname.endswith(s) for s in SHACL_EXCLUDE_SUFFIXES)
+            shacl_skipped = generated or unchecked
             group_results.append({
                 "file": fname,
                 "schema_pass": js_passed,

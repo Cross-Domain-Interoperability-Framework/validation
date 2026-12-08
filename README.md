@@ -166,8 +166,8 @@ Group summaries and an overall summary list all violations and schema failures.
 
 `batch_validate.py` runs JSON Schema + SHACL across 92 files (77 `testJSONMetadata` + 10 `cdifbook` + 5 `cdifProfiles`). Each record is validated against exactly the profiles its catalog record declares (per-declared-profile, via `ConformanceValidate.py`); the 77 `testJSONMetadata` declare core + discovery + manifest + provenance.
 
-- **JSON Schema**: 92/92 pass (77/77 `testJSONMetadata` against the Discovery schema — the only framed-tree schema among their declared profiles; 10/10 `cdifbook`; 5/5 composite-profile examples)
-- **SHACL**: 89/92 clean — `testJSONMetadata` 77/77 and `cdifbook` 10/10 are clean; only 3 `cdifProfiles` building-block examples (`exampleCDIFDiscovery`, `exampleCDIFDataDescription`, `exampleCDIFDataStructureComplete`) carry non-lint violations (sibling-repo examples, out of scope here)
+- **JSON Schema**: 82/92 pass (77/77 `testJSONMetadata`, 5/5 composite-profile examples). The 10 cdifbook examples fail as "nothing was checked": they declare no profile the local map knows, which counted as a pass until 2026-12-08.
+- **SHACL**: 82/82 tested are clean; the 10 `cdifbook` examples are skipped (no shapes for their profiles)
 - **SHACL Warnings/Info**: the clean files pass with warnings/info only — optional-but-recommended properties (missing activity descriptions, contact points, physical data types, etc.)
 
 SHACL severity levels are aligned with JSON Schema: properties that are optional in the JSON Schema are `sh:Warning` (not `sh:Violation`) in SHACL.
@@ -277,6 +277,8 @@ dict (`conformsTo`, `profiles[].schema/shacl.status/errors`,
 resolver (`W3idResolver` or `LocalResolver`) per request.
 
 ### Local schema map
+
+The default map covers CDIF 2.0 only: check a 1.x record with `--source w3id`. A record none of whose declared profiles is mapped fails as "nothing was checked".
 
 `conformance-schema-map.json` maps conformsTo URIs to local schema/SHACL
 files (paths relative to the map file; `shacl` optional; trailing-slash and
@@ -821,7 +823,7 @@ The `MetadataExamples/` directory contains sample CDIF JSON-LD documents for tes
 | `xanes-2arx-b516.json` | XANES | X-ray absorption near-edge structure |
 | `yv1f-jb20.json` | -- | General dataset |
 | `test_se_na2so4-testschemaorg-cdiv3.json` | XAS | X-ray absorption spectroscopy with DDI-CDI data structure (WideDataStructure, InstanceVariable, ValueMapping). Uses `xas:` and `cdifq:` extension namespaces |
-| `nwis-water-quality-longdata.json` | Water Quality | NWIS groundwater nutrient analysis (464 rows, 20 columns) in `cdi:LongDataSet` long (narrow) format with `Descriptor`/`ReferenceVariable` roles, `cdif:hasPhysicalMapping`, and 5 `Measure` domain variables. Declares `core`/`discovery`/`data_description`/`data_structure` 1.1 conformance. Validates against graph schema (`CDIF-graph-schema-2026.json`) |
+| `nwis-water-quality-longdata.json` | Water Quality | NWIS groundwater nutrient analysis (464 rows, 20 columns) in `cdi:LongDataSet` long (narrow) format with `Descriptor`/`ReferenceVariable` roles, `cdif:hasPhysicalMapping`, and 5 `Measure` domain variables. Declares `core`/`discovery`/`data_description`/`data_structure` 2.0 conformance. Validates against graph schema (`CDIF-graph-schema-2026.json`) |
 | `prov-ocean-temp-example.json` | Ocean Temperature | Extended provenance example demonstrating `cdifProv` building block: action chaining (`schema:object`/`schema:result`), multi-typed `["schema:Action", "prov:Activity"]` activities, agents with Role wrappers, inline `schema:HowTo` methodology via `schema:actionProcess` with 3 steps, diverse instruments, facility location, and backward-compatible `prov:used`. Validates against graph schema |
 
 (The RO-Crate and Croissant renderings of these examples moved out with the [format converters](https://github.com/Cross-Domain-Interoperability-Framework/converters).)

@@ -49,6 +49,28 @@ def generate(source):
 
 
 class GenerateValidationSchema(unittest.TestCase):
+    def test_extracted_def_does_not_replace_a_source_def(self):
+        # Two identical inline objects would be extracted as "person_type",
+        # a name the source already uses for something else.
+        inline = {"type": "object", "required": ["schema:name"],
+                  "properties": {"@type": {"const": "schema:Person"},
+                                 "schema:name": {"type": "string", "minLength": 2},
+                                 "schema:url": {"type": "string", "format": "uri",
+                                                "description": "x" * 500}}}
+        out = generate({
+            "type": "object",
+            "$defs": {"person_type": {"type": "integer", "minimum": 7}},
+            "properties": {"a": inline, "b": inline,
+                           "c": {"$ref": "#/$defs/person_type"},
+                           "d": {"$ref": "#/$defs/person_type"}},
+        })
+        self.assertEqual({"type": "integer", "minimum": 7},
+                         out["$defs"]["person_type"])
+        v = Draft202012Validator(out)
+        self.assertTrue(v.is_valid({"a": {"schema:name": "Li"}, "c": 8}))
+        self.assertFalse(v.is_valid({"a": {}}))
+        self.assertFalse(v.is_valid({"c": "x"}))
+
     def test_root_properties_and_required_are_kept(self):
         result = generate(SOURCE)
         self.assertEqual(result["properties"], SOURCE["properties"])

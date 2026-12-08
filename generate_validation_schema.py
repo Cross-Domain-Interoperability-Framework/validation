@@ -250,7 +250,9 @@ def find_extractable_defs(schema, min_occurrences=2):
         by_sfp[sfp].append((path, obj))
 
     candidates = {}
-    used_names = set()
+    # A source $def keeps its name: extracted defs are merged over the source
+    # ones, so reusing a name would silently replace that definition.
+    used_names = set(schema.get("$defs", {}))
 
     # Process highest-count first for best naming
     sorted_groups = sorted(by_sfp.items(), key=lambda x: -len(x[1]))
@@ -487,150 +489,6 @@ def prune_single_use_defs(schema):
     return result
 
 
-# ---------------------------------------------------------------------------
-# 5.  Semantic post-processing
-# ---------------------------------------------------------------------------
-
-# $def renames: old_name -> new_name
-_DEF_RENAMES = {
-    "conditionsOfAccess_type": "nameOrReference_type",
-}
-
-# $defs that should be consolidated into a single canonical $def.
-# Maps old_def_name -> canonical_def_name.  The canonical def is injected
-# if it does not already exist.  All $refs to old names are rewritten.
-_DEF_CONSOLIDATIONS = {
-    "measurementTechnique_type":   "nameOrDefinedTerm_type",
-    "measurementTechnique_type_2": "nameOrDefinedTerm_type",
-    "serviceType_type":            "nameOrDefinedTerm_type",
-    "linkRelationship_type":       "nameOrDefinedTerm_type",
-    "identifier_type_2":           "identifier_type",
-}
-
-# Canonical $def schemas injected when referenced by _DEF_CONSOLIDATIONS.
-# Only used if the canonical def was not already extracted by the dedup engine.
-_INJECTED_DEFS = {
-    "nameOrDefinedTerm_type": {
-        "anyOf": [
-            {"type": "string"},
-            {"$ref": "#/$defs/definedTerm_type"},
-        ]
-    },
-    "identifier_type": {
-        "anyOf": [
-            {"type": "string"},
-            {"$ref": "#/$defs/propertyValue_type"},
-        ]
-    },
-}
-
-
-def _rename_refs(obj, old_ref, new_ref):
-    """Recursively rename $ref strings throughout a schema."""
-    if isinstance(obj, dict):
-        result = {}
-        for k, v in obj.items():
-            if k == "$ref" and v == old_ref:
-                result[k] = new_ref
-            elif isinstance(v, (dict, list)):
-                result[k] = _rename_refs(v, old_ref, new_ref)
-            else:
-                result[k] = v
-        return result
-    if isinstance(obj, list):
-        return [_rename_refs(item, old_ref, new_ref)
-                if isinstance(item, (dict, list)) else item
-                for item in obj]
-    return obj
-
-
-def _replace_ref_with_inline(obj, target_ref, inline_schema):
-    """Replace every {$ref: target_ref} with a copy of inline_schema."""
-    if isinstance(obj, dict):
-        if "$ref" in obj and obj["$ref"] == target_ref and len(obj) == 1:
-            return copy.deepcopy(inline_schema)
-        return {k: _replace_ref_with_inline(v, target_ref, inline_schema)
-                for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [_replace_ref_with_inline(item, target_ref, inline_schema)
-                for item in obj]
-    return obj
-
-
-def _postprocess_defs(schema, verbose=False):
-    """Apply semantic renames and unwrap trivial array-wrapper $defs."""
-    defs = schema.get("$defs", {})
-    if not defs:
-        return schema
-
-    result = copy.deepcopy(schema)
-    result_defs = result["$defs"]
-
-    # 1. Consolidate $defs: rewrite refs from old names to canonical name,
-    #    inject the canonical $def, and remove the old ones.
-    #    Array-wrapper defs (type:array with items.$ref) get their refs
-    #    replaced with an inline array wrapping the canonical $ref.
-    injected = set()
-    for old_name, canonical_name in _DEF_CONSOLIDATIONS.items():
-        if old_name not in result_defs:
-            continue
-        old_def = result_defs[old_name]
-        old_ref = f"#/$defs/{old_name}"
-        canonical_ref = f"#/$defs/{canonical_name}"
-
-        # Detect if old def is an array wrapper
-        is_array_wrapper = (old_def.get("type") == "array"
-                            and isinstance(old_def.get("items"), dict))
-
-        if is_array_wrapper:
-            # Replace $ref to old with inline array of canonical
-            inline = {"type": "array", "items": {"$ref": canonical_ref}}
-            result = _replace_ref_with_inline(result, old_ref, inline)
-            if verbose:
-                print(f"  Consolidated array $def: {old_name} -> inline "
-                      f"array of {canonical_name}", file=sys.stderr)
-        else:
-            # Simple ref rename
-            result = _rename_refs(result, old_ref, canonical_ref)
-            if verbose:
-                print(f"  Consolidated $def: {old_name} -> {canonical_name}",
-                      file=sys.stderr)
-
-        # Remove old def
-        result_defs = result.get("$defs", {})
-        result_defs.pop(old_name, None)
-
-        # Inject canonical def if not yet present
-        if canonical_name not in result_defs and canonical_name not in injected:
-            if canonical_name in _INJECTED_DEFS:
-                result_defs[canonical_name] = copy.deepcopy(
-                    _INJECTED_DEFS[canonical_name])
-                injected.add(canonical_name)
-                if verbose:
-                    print(f"  Injected $def: {canonical_name}", file=sys.stderr)
-
-    # 2. Rename $defs
-    result_defs = result.get("$defs", {})
-    for old_name, new_name in _DEF_RENAMES.items():
-        if old_name not in result_defs:
-            continue
-        result_defs[new_name] = result_defs.pop(old_name)
-        old_ref = f"#/$defs/{old_name}"
-        new_ref = f"#/$defs/{new_name}"
-        result = _rename_refs(result, old_ref, new_ref)
-        result_defs = result.get("$defs", {})
-        if verbose:
-            print(f"  Renamed $def: {old_name} -> {new_name}", file=sys.stderr)
-
-    # Re-sort $defs
-    if "$defs" in result:
-        result["$defs"] = dict(sorted(result["$defs"].items()))
-
-    return result
-
-
-
-
 def generate_validation_schema(resolved_path, verbose=False, title=None,
                                description=None):
     """Generate a compact validation schema from a resolved profile schema."""
@@ -678,12 +536,9 @@ def generate_validation_schema(resolved_path, verbose=False, title=None,
     # Step 6: Prune single-use $defs (inline them back)
     compacted = prune_single_use_defs(compacted)
 
-    # Step 7: Semantic post-processing (renames and structural simplifications)
-    compacted = _postprocess_defs(compacted, verbose)
-
     compacted.setdefault("$schema", "https://json-schema.org/draft/2020-12/schema")
 
-    # Step 8: Set root metadata (title, description with provenance)
+    # Step 7: Set root metadata (title, description with provenance)
     if title:
         compacted["title"] = title
     if description:

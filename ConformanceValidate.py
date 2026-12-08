@@ -602,6 +602,21 @@ def run_conformance(doc, resolver, do_schema=True, do_shacl=True,
     return result
 
 
+def nothing_checked(result):
+    """True when no declared profile had a schema or shapes to run.
+
+    A partial map is fine, but a record none of whose URIs resolve (a 1.x record
+    under --source local) has zero violations only because nothing looked."""
+    ran = ("passed", "failed", "error")
+    return bool(result["profiles"]) and not any(
+        p[k]["status"] in ran
+        for p in result["profiles"] for k in ("schema", "shacl"))
+
+
+NOTHING_CHECKED = ("nothing was checked: no schema or SHACL shapes for any "
+                   "declared profile (only 2.0 is mapped locally; use --source w3id for 1.x)")
+
+
 # ---------------------------------------------------------------------------
 # Reporting
 # ---------------------------------------------------------------------------
@@ -710,8 +725,12 @@ def report_single(result):
         # going to satisfy. Under-claiming is not fatal.
         print(f"FAILED: {len(overclaimed)} over-claimed profile(s) - declared "
               "but not supported by the content")
+    unchecked = nothing_checked(result)
+    if unchecked:
+        print(f"FAILED: {NOTHING_CHECKED}")
     print(f"{'='*70}")
-    return 0 if (result["total_violations"] == 0 and not overclaimed) else 1
+    return 0 if (result["total_violations"] == 0 and not overclaimed
+                 and not unchecked) else 1
 
 
 # ---------------------------------------------------------------------------
@@ -750,7 +769,8 @@ def run_batch(directory, resolver, do_schema, do_shacl, frame,
             continue
 
         file_count += 1
-        file_pass = result["total_violations"] == 0
+        file_pass = (result["total_violations"] == 0
+                     and not nothing_checked(result))
         if file_pass:
             all_pass_count += 1
 

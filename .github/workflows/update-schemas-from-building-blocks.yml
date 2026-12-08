@@ -136,6 +136,34 @@ jobs:
           done
           exit $fail
 
+      - name: Check the schemas keep what the composites declare
+        run: |
+          # Non-empty is not enough: the generator once dropped almost every root property and
+          # every conditional, and the run was green.
+          python - <<'PY'
+          import json, sys
+          def declared(s):
+              names, conds = set(s.get("properties", {})), 1 if "if" in s else 0
+              for member in s.get("allOf", []):
+                  n, c = declared(member)
+                  names |= n
+                  conds += c
+              return names, conds
+          bad = 0
+          for profile, out in (("CoreDiscovery", "CDIFDiscoverySchema.json"),
+                               ("DiscoveryDataDescription", "CDIFDataDescriptionSchema.json"),
+                               ("cdifComplete", "CDIFCompleteSchema.json")):
+              src = json.load(open(f"bb/_sources/profiles/cdifCompositeProfile/{profile}/resolvedSchema.json", encoding="utf-8"))
+              gen = json.load(open(out, encoding="utf-8"))
+              (want, want_if), (got, got_if) = declared(src), declared(gen)
+              print(f"{out}: {len(got)} of {len(want)} root properties, {got_if} of {want_if} conditionals")
+              if want - got or got_if < want_if or not want:
+                  print(f"::error file={out}::lost root properties {sorted(want - got)} or conditionals")
+                  bad = 1
+          sys.exit(bad)
+          PY
+          python -m unittest tests.test_generate_validation_schema -v
+
       - name: Commit the result
         env:
           BB_SHA: ${{ steps.bb.outputs.sha }}
