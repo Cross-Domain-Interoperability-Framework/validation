@@ -32,100 +32,27 @@ IGNORED_KEYS = {"description", "title", "examples", "$comment"}
 # 1.  allOf deep-merge
 # ---------------------------------------------------------------------------
 
-def _merge_properties(base, overlay):
-    """Merge overlay properties into base, recursively for nested objects."""
-    for key, val in overlay.items():
-        if key not in base:
-            base[key] = copy.deepcopy(val)
-        else:
-            if isinstance(base[key], dict) and isinstance(val, dict):
-                _merge_properties(base[key], val)
-            elif isinstance(base[key], list) and isinstance(val, list):
-                for item in val:
-                    if item not in base[key]:
-                        base[key].append(copy.deepcopy(item))
-            else:
-                base[key] = copy.deepcopy(val)
-
-
 def merge_allof(schema):
-    """Flatten top-level allOf into a single merged schema.
+    """Combine the required-only members of the top-level allOf into one.
 
-    Collects properties (deep-merged), required arrays (unioned),
-    conditional anyOf constraints (preserved in allOf), and $defs
-    (merged from root and all allOf entries).
+    Everything else (root properties and required, and every other allOf
+    member: anyOf, if/then/else, refining properties) is kept as written.
+    Merging those into the root would change what the schema accepts.
     """
-    if "allOf" not in schema:
-        return copy.deepcopy(schema)
+    result = copy.deepcopy(schema)
+    if "allOf" not in result:
+        return result
 
-    merged = {}
-    all_properties = {}
-    all_required = []
-    top_constraints = []
-    all_defs = {}
+    required = []
+    others = []
+    for member in result["allOf"]:
+        if set(member) == {"required"}:
+            required.extend(r for r in member["required"] if r not in required)
+        else:
+            others.append(member)
 
-    def _collect(obj):
-        if not isinstance(obj, dict):
-            return
-
-        if "allOf" in obj:
-            for sub in obj["allOf"]:
-                _collect(sub)
-            rest = {k: v for k, v in obj.items() if k != "allOf"}
-            if rest:
-                _collect(rest)
-            return
-
-        if "properties" in obj:
-            _merge_properties(all_properties, obj["properties"])
-
-        if "required" in obj:
-            for r in obj["required"]:
-                if r not in all_required:
-                    all_required.append(r)
-
-        # Collect $defs from allOf entries and root
-        if "$defs" in obj:
-            for name, defn in obj["$defs"].items():
-                if name not in all_defs:
-                    all_defs[name] = copy.deepcopy(defn)
-
-        # Capture standalone anyOf blocks (conditional required patterns)
-        if "anyOf" in obj and "properties" not in obj and "type" not in obj:
-            top_constraints.append({"anyOf": copy.deepcopy(obj["anyOf"])})
-
-        for key in ("$schema", "type", "title", "description"):
-            if key in obj and key not in merged:
-                merged[key] = obj[key]
-
-    # Collect $defs from root level (outside allOf)
-    if "$defs" in schema:
-        for name, defn in schema["$defs"].items():
-            if name not in all_defs:
-                all_defs[name] = copy.deepcopy(defn)
-
-    for entry in schema["allOf"]:
-        _collect(entry)
-
-    if "$schema" not in merged:
-        merged["$schema"] = "https://json-schema.org/draft/2020-12/schema"
-    merged["type"] = merged.get("type", "object")
-    merged["properties"] = all_properties
-
-    result_allof = []
-    if all_required:
-        seen = set()
-        deduped = [r for r in all_required if r not in seen and not seen.add(r)]
-        result_allof.append({"required": deduped})
-    result_allof.extend(top_constraints)
-
-    if result_allof:
-        merged["allOf"] = result_allof
-
-    if all_defs:
-        merged["$defs"] = all_defs
-
-    return merged
+    result["allOf"] = ([{"required": required}] if required else []) + others
+    return result
 
 
 # ---------------------------------------------------------------------------
