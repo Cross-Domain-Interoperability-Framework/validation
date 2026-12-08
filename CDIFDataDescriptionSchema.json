@@ -66,62 +66,8 @@
                     "minItems": 1
                 },
                 "cdif:for": {
-                    "description": "The Category this CategoryStatistics is for (inline Category node or an @id-reference).",
-                    "anyOf": [
-                        {
-                            "title": "Category",
-                            "description": "Minimal Category shape used as a CategoryStatistics target. CDIF simplifies the DDI-CDI InternationalString / LabelForDisplay / ObjectName valued properties to plain strings carried under the cdif: namespace. A full CDIF treatment of categories lives in cdifEnumerationDomain / SKOS Concept.",
-                            "type": "object",
-                            "properties": {
-                                "@id": {
-                                    "type": "string"
-                                },
-                                "@type": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "contains": {
-                                        "const": "cdi:Category"
-                                    },
-                                    "minItems": 1
-                                },
-                                "cdif:name": {
-                                    "anyOf": [
-                                        {
-                                            "type": "string"
-                                        },
-                                        {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        }
-                                    ],
-                                    "description": "Human-understandable name(s). CDIF-simplified from DDI-CDI Category.name (ObjectName) to plain strings."
-                                },
-                                "cdif:descriptiveText": {
-                                    "type": "string",
-                                    "description": "Short natural-language account of the category. CDIF-simplified from DDI-CDI Category.descriptiveText (InternationalString)."
-                                },
-                                "cdif:definition": {
-                                    "type": "string",
-                                    "description": "Natural-language definition of the category. CDIF-simplified from DDI-CDI Category.definition (InternationalString)."
-                                },
-                                "cdif:displayLabel": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "description": "Human-readable display label(s). CDIF-simplified from DDI-CDI Category.displayLabel (LabelForDisplay)."
-                                }
-                            }
-                        },
-                        {
-                            "$ref": "#/$defs/ObjectReference"
-                        }
-                    ]
+                    "$ref": "#/$defs/cdifConceptOrTermOrString",
+                    "description": "The category this CategoryStatistics is for: a string, a defined term, a skos:Concept, or an @id reference to one."
                 },
                 "cdif:typeOfStatistic": {
                     "$ref": "#/$defs/cdifConceptOrTermOrString",
@@ -1188,7 +1134,8 @@
                                     "minItems": 1
                                 },
                                 "schema:email": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
                                 },
                                 "schema:url": {
                                     "type": "string",

@@ -1499,62 +1499,8 @@
                                                                                     "minItems": 1
                                                                                 },
                                                                                 "cdif:for": {
-                                                                                    "description": "The Category this CategoryStatistics is for (inline Category node or an @id-reference).",
-                                                                                    "anyOf": [
-                                                                                        {
-                                                                                            "title": "Category",
-                                                                                            "description": "Minimal Category shape used as a CategoryStatistics target. CDIF simplifies the DDI-CDI InternationalString / LabelForDisplay / ObjectName valued properties to plain strings carried under the cdif: namespace. A full CDIF treatment of categories lives in cdifEnumerationDomain / SKOS Concept.",
-                                                                                            "type": "object",
-                                                                                            "properties": {
-                                                                                                "@id": {
-                                                                                                    "type": "string"
-                                                                                                },
-                                                                                                "@type": {
-                                                                                                    "type": "array",
-                                                                                                    "items": {
-                                                                                                        "type": "string"
-                                                                                                    },
-                                                                                                    "contains": {
-                                                                                                        "const": "cdi:Category"
-                                                                                                    },
-                                                                                                    "minItems": 1
-                                                                                                },
-                                                                                                "cdif:name": {
-                                                                                                    "anyOf": [
-                                                                                                        {
-                                                                                                            "type": "string"
-                                                                                                        },
-                                                                                                        {
-                                                                                                            "type": "array",
-                                                                                                            "items": {
-                                                                                                                "type": "string"
-                                                                                                            },
-                                                                                                            "minItems": 1
-                                                                                                        }
-                                                                                                    ],
-                                                                                                    "description": "Human-understandable name(s). CDIF-simplified from DDI-CDI Category.name (ObjectName) to plain strings."
-                                                                                                },
-                                                                                                "cdif:descriptiveText": {
-                                                                                                    "type": "string",
-                                                                                                    "description": "Short natural-language account of the category. CDIF-simplified from DDI-CDI Category.descriptiveText (InternationalString)."
-                                                                                                },
-                                                                                                "cdif:definition": {
-                                                                                                    "type": "string",
-                                                                                                    "description": "Natural-language definition of the category. CDIF-simplified from DDI-CDI Category.definition (InternationalString)."
-                                                                                                },
-                                                                                                "cdif:displayLabel": {
-                                                                                                    "type": "array",
-                                                                                                    "items": {
-                                                                                                        "type": "string"
-                                                                                                    },
-                                                                                                    "description": "Human-readable display label(s). CDIF-simplified from DDI-CDI Category.displayLabel (LabelForDisplay)."
-                                                                                                }
-                                                                                            }
-                                                                                        },
-                                                                                        {
-                                                                                            "$ref": "#/$defs/ObjectReference"
-                                                                                        }
-                                                                                    ]
+                                                                                    "$ref": "#/$defs/cdifConceptOrTermOrString",
+                                                                                    "description": "The category this CategoryStatistics is for: a string, a defined term, a skos:Concept, or an @id reference to one."
                                                                                 },
                                                                                 "cdif:typeOfStatistic": {
                                                                                     "$ref": "#/$defs/cdifConceptOrTermOrString",
@@ -2376,12 +2322,17 @@
                                                                         "type": "string",
                                                                         "description": "registered MIME types are expected"
                                                                     }
-                                                                }
+                                                                },
+                                                                "required": [
+                                                                    "@type",
+                                                                    "schema:url"
+                                                                ]
                                                             }
                                                         },
                                                         "required": [
                                                             "@type",
-                                                            "schema:linkRelationship"
+                                                            "schema:linkRelationship",
+                                                            "schema:target"
                                                         ]
                                                     }
                                                 },
@@ -2873,6 +2824,75 @@
                                     },
                                     "minItems": 1
                                 },
+                                "cdif:usesDimensionGroup": {
+                                    "type": "array",
+                                    "description": "Groups of dimensions this structure uses, inline or by @id.",
+                                    "items": {
+                                        "anyOf": [
+                                            {
+                                                "type": "object",
+                                                "description": "A named set of dimensions that can be reused across dimensional structures. Its dimension components are also components of each structure that uses it.",
+                                                "properties": {
+                                                    "@type": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "string"
+                                                        },
+                                                        "contains": {
+                                                            "const": "cdi:DimensionGroup"
+                                                        },
+                                                        "minItems": 1
+                                                    },
+                                                    "@id": {
+                                                        "type": "string",
+                                                        "description": "Identifier for this DimensionGroup node"
+                                                    },
+                                                    "schema:identifier": {
+                                                        "$ref": "#/$defs/Identifier"
+                                                    },
+                                                    "cdif:name": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "string"
+                                                            },
+                                                            {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                },
+                                                                "minItems": 1
+                                                            }
+                                                        ],
+                                                        "description": "Human-understandable name of the group."
+                                                    },
+                                                    "cdif:hasDimensionComponent": {
+                                                        "type": "array",
+                                                        "description": "The dimension components in this group, inline or by @id.",
+                                                        "items": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "$ref": "#/$defs/DimensionComponent"
+                                                                },
+                                                                {
+                                                                    "$ref": "#/$defs/ObjectReference"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "minItems": 1
+                                                    }
+                                                },
+                                                "required": [
+                                                    "@type",
+                                                    "cdif:hasDimensionComponent"
+                                                ]
+                                            },
+                                            {
+                                                "$ref": "#/$defs/ObjectReference"
+                                            }
+                                        ]
+                                    },
+                                    "minItems": 1
+                                },
                                 "cdif:hasPrimaryKey": {
                                     "description": "Variables in the structure that uniquely identify a record: an inline cdif:PrimaryKey or an @id reference to one, so a dataset-level and a structure-level key can be one node (review IG-1.5-pkRef).",
                                     "anyOf": [
@@ -3149,6 +3169,75 @@
                                                             }
                                                         }
                                                     }
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/ObjectReference"
+                                                }
+                                            ]
+                                        },
+                                        "minItems": 1
+                                    },
+                                    "cdif:usesDimensionGroup": {
+                                        "type": "array",
+                                        "description": "Groups of dimensions this structure uses, inline or by @id.",
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "description": "A named set of dimensions that can be reused across dimensional structures. Its dimension components are also components of each structure that uses it.",
+                                                    "properties": {
+                                                        "@type": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "contains": {
+                                                                "const": "cdi:DimensionGroup"
+                                                            },
+                                                            "minItems": 1
+                                                        },
+                                                        "@id": {
+                                                            "type": "string",
+                                                            "description": "Identifier for this DimensionGroup node"
+                                                        },
+                                                        "schema:identifier": {
+                                                            "$ref": "#/$defs/Identifier"
+                                                        },
+                                                        "cdif:name": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "minItems": 1
+                                                                }
+                                                            ],
+                                                            "description": "Human-understandable name of the group."
+                                                        },
+                                                        "cdif:hasDimensionComponent": {
+                                                            "type": "array",
+                                                            "description": "The dimension components in this group, inline or by @id.",
+                                                            "items": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "$ref": "#/$defs/DimensionComponent"
+                                                                    },
+                                                                    {
+                                                                        "$ref": "#/$defs/ObjectReference"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "minItems": 1
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "@type",
+                                                        "cdif:hasDimensionComponent"
+                                                    ]
                                                 },
                                                 {
                                                     "$ref": "#/$defs/ObjectReference"
@@ -3701,7 +3790,8 @@
                             "minItems": 1
                         },
                         "schema:email": {
-                            "type": "string"
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
                         },
                         "schema:url": {
                             "type": "string",
@@ -5623,7 +5713,10 @@
                                                 "type": "string",
                                                 "description": "Unit of measure, e.g. 'pixel'."
                                             }
-                                        }
+                                        },
+                                        "required": [
+                                            "schema:value"
+                                        ]
                                     },
                                     "schema:height": {
                                         "type": "object",
@@ -5647,7 +5740,10 @@
                                                 "type": "string",
                                                 "description": "Unit of measure, e.g. 'pixel'."
                                             }
-                                        }
+                                        },
+                                        "required": [
+                                            "schema:value"
+                                        ]
                                     },
                                     "spdx:checksum": {
                                         "type": "object",
@@ -5667,7 +5763,9 @@
                                                 "type": "string"
                                             },
                                             "spdx:checksumValue": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "pattern": "^[0-9a-fA-F]+$",
+                                                "description": "The checksum as hexadecimal digits."
                                             }
                                         },
                                         "required": [
@@ -5766,19 +5864,23 @@
                                     },
                                     "schema:termsOfService": {
                                         "description": "Description of access privileges required to use the API, e.g. registration, licensing, payments. Note that access constraints applying to all distributions of the resource should be specified in the access constraints for the resource description as a whole.",
-                                        "anyOf": [
-                                            {
-                                                "type": "string",
-                                                "default": "not specified"
-                                            },
-                                            {
-                                                "$ref": "#/$defs/ObjectReference",
-                                                "description": "a reference to a terms-of-service document"
-                                            },
-                                            {
-                                                "$ref": "#/$defs/Reference"
-                                            }
-                                        ]
+                                        "type": "array",
+                                        "items": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string",
+                                                    "default": "not specified"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/ObjectReference",
+                                                    "description": "a reference to a terms-of-service document"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/Reference"
+                                                }
+                                            ]
+                                        },
+                                        "minItems": 1
                                     },
                                     "schema:documentation": {
                                         "description": "a document that provides a machine-actionable description of a service instance. Examples include OpenAPI documents, OGC Capabilities documents. Software designed to utilise a particular service type will typically include functionality to parse such a description document and engage with the service endpoint. If such a document is available for the service instance providing the resource distribution, it should be included in the distribution metadata.",
