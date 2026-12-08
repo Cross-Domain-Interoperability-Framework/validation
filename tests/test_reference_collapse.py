@@ -54,13 +54,13 @@ class CollapseReferenceSlots(unittest.TestCase):
 
     def test_instance_variable_link_collapses_but_component_definition_stays(self):
         rv = {"@id": "#rv", "@type": ["cdi:RepresentedVariable"], "cdif:name": ["t"]}
-        link = "cdif:isDefinedByRepresentedVariable"
+        link, definition = "cdif:isDefinedByRepresentedVariable", "cdif:isDefinedByVariable"
         doc = {"@id": "#root",
                "schema:variableMeasured": [{"@type": ["cdi:InstanceVariable"], link: dict(rv)}],
-               "cdif:hasDataStructureComponent": [{"@type": ["cdi:MeasureComponent"], link: dict(rv)}]}
+               "cdif:hasDataStructureComponent": [{"@type": ["cdi:MeasureComponent"], definition: dict(rv)}]}
         out = collapse_reference_slots(doc)
         self.assertEqual(out["schema:variableMeasured"][0][link], {"@id": "#rv"})
-        self.assertEqual(out["cdif:hasDataStructureComponent"][0][link], rv)
+        self.assertEqual(out["cdif:hasDataStructureComponent"][0][definition], rv)
 
     def test_references_is_collapsed_on_a_foreign_key_only(self):
         scheme = {"@id": "#cs", "@type": ["skos:ConceptScheme"], "skos:prefLabel": "S"}
