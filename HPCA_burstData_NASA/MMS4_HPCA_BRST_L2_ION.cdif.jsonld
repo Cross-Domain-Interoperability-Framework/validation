@@ -9,7 +9,8 @@
     "sosa": "http://www.w3.org/ns/sosa/",
     "freq": "http://publications.europa.eu/resource/authority/frequency/",
     "cdif": "https://w3id.org/cdif/",
-    "cdi": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/"
+    "cdi": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/",
+    "wd": "https://www.wikidata.org/entity/"
   },
   "@id": "https://doi.org/10.48322/6cfb-rq65",
   "@type": [
@@ -18,26 +19,19 @@
   "schema:name": "MMS 4 Hot Plasma Composition Analyzer (HPCA) Ions, Level 2 (L2), Burst Mode, 0.625 s Data",
   "schema:alternateName": "MMS4_HPCA_BRST_L2_ION",
   "schema:description": "Hot Plasma Composition Analyzer (HPCA) Ions, Level 2, Burst Survey, 0.625 s Data. The MMS HPCA instruments measure the energy and composition of magnetospheric plasmas in the energy range from 1 eV to 40 keV. An electrostatic energy analyzer (ESA) that is optically coupled to a carbon-foil based Time-of-Flight (TOF) section comprises each HPCA. The basic HPCA data product is an array of counts for 5 ion species, at 63 energies, for each of 16 elevation anodes. Sixteen basic products, also called azimuths, are acquired every 0.625 s; half a spacecraft spin period nominally has 16 azimuths. The five ion species are protons (H+), alpha particles (He++), helium ions (He+), singly charged Oxygen (O+), and background counts. The dataset is an ongoing collection of burst-mode CDF granules, accruing irregularly (one or more per day) since 2015-09-01, organized in a year/month/day directory tree.",
-  "schema:identifier": [
-    {
-      "@type": [
-        "schema:PropertyValue"
-      ],
-      "schema:propertyID": "https://registry.identifiers.org/registry/doi",
-      "schema:value": "doi:10.48322/6cfb-rq65",
-      "schema:url": "https://doi.org/10.48322/6cfb-rq65"
+  "schema:identifier": {
+    "@type": [
+      "schema:PropertyValue"
+    ],
+    "schema:propertyID": {
+      "@id": "https://registry.identifiers.org/registry/doi"
     },
-    {
-      "@type": [
-        "schema:PropertyValue"
-      ],
-      "schema:propertyID": "SPASE",
-      "schema:value": "spase://NASA/NumericalData/MMS/4/HotPlasmaCompositionAnalyzer/Burst/Level2/Ion/PT0.625S",
-      "schema:url": "https://spase-metadata.org/NASA/NumericalData/MMS/4/HotPlasmaCompositionAnalyzer/Burst/Level2/Ion/PT0.625S"
-    }
-  ],
+    "schema:value": "doi:10.48322/6cfb-rq65",
+    "schema:url": "https://doi.org/10.48322/6cfb-rq65"
+  },
   "schema:sameAs": [
-    "spase://VSPO/NumericalData/MMS/4/HotPlasmaCompositionAnalyzer/Burst/Level2/Ion/PT0.625S"
+    "spase://VSPO/NumericalData/MMS/4/HotPlasmaCompositionAnalyzer/Burst/Level2/Ion/PT0.625S",
+    "spase://NASA/NumericalData/MMS/4/HotPlasmaCompositionAnalyzer/Burst/Level2/Ion/PT0.625S"
   ],
   "schema:datePublished": "2022-01-01T00:00:00",
   "schema:dateModified": "2026-06-26T13:25:28",
@@ -45,11 +39,7 @@
   "schema:license": [
     "https://spdx.org/licenses/CC0-1.0.html"
   ],
-  "schema:url": [
-    "https://doi.org/10.48322/6cfb-rq65",
-    "https://lasp.colorado.edu/mms/sdc/public/data/mms4/hpca/brst/l2/ion/",
-    "https://spdf.gsfc.nasa.gov/pub/data/mms/mms4/hpca/brst/l2/ion/"
-  ],
+  "schema:url": "https://doi.org/10.48322/6cfb-rq65",
   "dcterms:accrualPeriodicity": {
     "@id": "freq:IRREG"
   },
@@ -87,7 +77,9 @@
           "@type": [
             "schema:PropertyValue"
           ],
-          "schema:propertyID": "https://registry.identifiers.org/registry/orcid",
+          "schema:propertyID": {
+            "@id": "https://registry.identifiers.org/registry/orcid"
+          },
           "schema:value": "orcid:0000-0001-9473-7000",
           "schema:url": "https://orcid.org/0000-0001-9473-7000"
         }
@@ -110,7 +102,9 @@
           "@type": [
             "schema:PropertyValue"
           ],
-          "schema:propertyID": "https://registry.identifiers.org/registry/orcid",
+          "schema:propertyID": {
+            "@id": "https://registry.identifiers.org/registry/orcid"
+          },
           "schema:value": "orcid:0000-0001-7888-668X",
           "schema:url": "https://orcid.org/0000-0001-7888-668X"
         }
@@ -132,7 +126,9 @@
             "@type": [
               "schema:PropertyValue"
             ],
-            "schema:propertyID": "https://registry.identifiers.org/registry/ror",
+            "schema:propertyID": {
+              "@id": "https://registry.identifiers.org/registry/ror"
+            },
             "schema:value": "ror:03tghng59",
             "schema:url": "https://ror.org/03tghng59"
           }
@@ -212,7 +208,8 @@
           "schema:DefinedTerm"
         ],
         "schema:inDefinedTermSet": "https://spase-group.org/data/model/spase-latest/spase-latest_xsd.htm#Region",
-        "schema:termCode": "Earth.Magnetosheath"
+        "schema:termCode": "Earth.Magnetosheath",
+        "schema:name": "Earth.Magnetosheath"
       }
     },
     {
@@ -225,7 +222,8 @@
           "schema:DefinedTerm"
         ],
         "schema:inDefinedTermSet": "https://spase-group.org/data/model/spase-latest/spase-latest_xsd.htm#Region",
-        "schema:termCode": "Earth.Magnetosphere"
+        "schema:termCode": "Earth.Magnetosphere",
+        "schema:name": "Earth.Magnetosphere"
       }
     },
     {
@@ -238,7 +236,8 @@
           "schema:DefinedTerm"
         ],
         "schema:inDefinedTermSet": "https://spase-group.org/data/model/spase-latest/spase-latest_xsd.htm#Region",
-        "schema:termCode": "Earth.Magnetosphere.Magnetotail"
+        "schema:termCode": "Earth.Magnetosphere.Magnetotail",
+        "schema:name": "Earth.Magnetosphere.Magnetotail"
       }
     },
     {
@@ -251,7 +250,8 @@
           "schema:DefinedTerm"
         ],
         "schema:inDefinedTermSet": "https://spase-group.org/data/model/spase-latest/spase-latest_xsd.htm#Region",
-        "schema:termCode": "Earth.Magnetosphere.Main"
+        "schema:termCode": "Earth.Magnetosphere.Main",
+        "schema:name": "Earth.Magnetosphere.Main"
       }
     },
     {
@@ -264,7 +264,8 @@
           "schema:DefinedTerm"
         ],
         "schema:inDefinedTermSet": "https://spase-group.org/data/model/spase-latest/spase-latest_xsd.htm#Region",
-        "schema:termCode": "Earth.Magnetosphere.RadiationBelt"
+        "schema:termCode": "Earth.Magnetosphere.RadiationBelt",
+        "schema:name": "Earth.Magnetosphere.RadiationBelt"
       }
     },
     {
@@ -277,7 +278,8 @@
           "schema:DefinedTerm"
         ],
         "schema:inDefinedTermSet": "https://spase-group.org/data/model/spase-latest/spase-latest_xsd.htm#Region",
-        "schema:termCode": "Earth.NearSurface.EquatorialRegion"
+        "schema:termCode": "Earth.NearSurface.EquatorialRegion",
+        "schema:name": "Earth.NearSurface.EquatorialRegion"
       }
     },
     {
@@ -290,7 +292,8 @@
           "schema:DefinedTerm"
         ],
         "schema:inDefinedTermSet": "https://spase-group.org/data/model/spase-latest/spase-latest_xsd.htm#Region",
-        "schema:termCode": "Earth.NearSurface.Plasmasphere"
+        "schema:termCode": "Earth.NearSurface.Plasmasphere",
+        "schema:name": "Earth.NearSurface.Plasmasphere"
       }
     },
     {
@@ -303,7 +306,8 @@
           "schema:DefinedTerm"
         ],
         "schema:inDefinedTermSet": "https://spase-group.org/data/model/spase-latest/spase-latest_xsd.htm#Region",
-        "schema:termCode": "Heliosphere.NearEarth"
+        "schema:termCode": "Heliosphere.NearEarth",
+        "schema:name": "Heliosphere.NearEarth"
       }
     }
   ],
@@ -414,6 +418,43 @@
         "schema:url": "https://doi.org/10.48322/6cfb-rq65#hapi-csv-structure",
         "schema:encodingFormat": "application/ld+json",
         "schema:description": "Separate DDI-CDI WideDataStructure resource describing the column layout of the CDAWeb HAPI CSV response."
+      }
+    },
+    {
+      "@type": [
+        "schema:LinkRole"
+      ],
+      "schema:linkRelationship": "data access directory",
+      "schema:target": {
+        "@type": [
+          "schema:EntryPoint"
+        ],
+        "schema:url": "https://lasp.colorado.edu/mms/sdc/public/data/mms4/hpca/brst/l2/ion/"
+      }
+    },
+    {
+      "@type": [
+        "schema:LinkRole"
+      ],
+      "schema:linkRelationship": "data access directory",
+      "schema:target": {
+        "@type": [
+          "schema:EntryPoint"
+        ],
+        "schema:url": "https://spdf.gsfc.nasa.gov/pub/data/mms/mms4/hpca/brst/l2/ion/"
+      }
+    },
+    {
+      "@type": [
+        "schema:LinkRole"
+      ],
+      "schema:linkRelationship": "documentation",
+      "schema:target": {
+        "@type": [
+          "schema:EntryPoint"
+        ],
+        "schema:name": "HAPI server capabilities (reports the supported spec version)",
+        "schema:url": "https://cdaweb.gsfc.nasa.gov/hapi/capabilities"
       }
     }
   ],
@@ -944,23 +985,14 @@
           "@id": "https://github.com/hapi-server/data-specification/blob/master/hapi-2.0.0/HAPI-data-access-spec-2.0.0.md"
         }
       ],
-      "schema:documentation": [
-        {
-          "@type": [
-            "schema:CreativeWork"
-          ],
-          "schema:name": "HAPI server capabilities (reports the supported spec version)",
-          "schema:url": "https://cdaweb.gsfc.nasa.gov/hapi/capabilities"
-        },
-        {
-          "@type": [
-            "schema:CreativeWork"
-          ],
-          "schema:name": "HAPI /info - authoritative parameter/column definition for the CSV response",
-          "schema:description": "Defines each CSV column (parameter name, type, size/array shape, units, fill). The CSV has no header row; this endpoint (and the companion WideDataStructure) is the column key. Note the HAPI parameter set differs from the CDF variables.",
-          "schema:url": "https://cdaweb.gsfc.nasa.gov/hapi/info?id=MMS4_HPCA_BRST_L2_ION"
-        }
-      ],
+      "schema:documentation": {
+        "@type": [
+          "schema:CreativeWork"
+        ],
+        "schema:name": "HAPI /info - authoritative parameter/column definition for the CSV response",
+        "schema:description": "Defines each CSV column (parameter name, type, size/array shape, units, fill). The CSV has no header row; this endpoint (and the companion WideDataStructure) is the column key. Note the HAPI parameter set differs from the CDF variables.",
+        "schema:url": "https://cdaweb.gsfc.nasa.gov/hapi/info?id=MMS4_HPCA_BRST_L2_ION"
+      },
       "schema:potentialAction": [
         {
           "@type": [
@@ -1408,13 +1440,14 @@
         "prov:Activity"
       ],
       "schema:name": "Acquisition using the MMS 4 FIELDS Fluxgate Magnetometer (FGM)",
-      "prov:used": [
+      "schema:instrument": [
         {
           "@id": "https://spase-metadata.org/SMWG/Instrument/MMS/4/FIELDS/FGM",
           "@type": [
             "schema:Thing",
             "prov:Entity",
-            "sosa:System"
+            "sosa:System",
+            "schema:Product"
           ],
           "schema:name": "MMS 4 FIELDS Suite, Fluxgate Magnetometer (FGM) Instrument",
           "schema:url": "https://spase-metadata.org/SMWG/Instrument/MMS/4/FIELDS/FGM",
@@ -1424,7 +1457,12 @@
             ],
             "schema:propertyID": "SPASE Resource ID",
             "schema:value": "spase://SMWG/Instrument/MMS/4/FIELDS/FGM"
-          }
+          },
+          "schema:additionalType": [
+            {
+              "@id": "wd:Q3099911"
+            }
+          ]
         }
       ]
     },
@@ -1434,13 +1472,14 @@
         "prov:Activity"
       ],
       "schema:name": "Acquisition using the MMS 4 Hot Plasma Composition Analyzer (HPCA)",
-      "prov:used": [
+      "schema:instrument": [
         {
           "@id": "https://spase-metadata.org/SMWG/Instrument/MMS/4/HotPlasmaCompositionAnalyzer",
           "@type": [
             "schema:Thing",
             "prov:Entity",
-            "sosa:System"
+            "sosa:System",
+            "schema:Product"
           ],
           "schema:name": "MMS 4 Hot Plasma Composition Analyzer (HPCA) Instrument",
           "schema:url": "https://spase-metadata.org/SMWG/Instrument/MMS/4/HotPlasmaCompositionAnalyzer",
@@ -1450,7 +1489,12 @@
             ],
             "schema:propertyID": "SPASE Resource ID",
             "schema:value": "spase://SMWG/Instrument/MMS/4/HotPlasmaCompositionAnalyzer"
-          }
+          },
+          "schema:additionalType": [
+            {
+              "@id": "wd:Q3099911"
+            }
+          ]
         }
       ]
     }
@@ -1461,23 +1505,25 @@
       "schema:Dataset"
     ],
     "schema:additionalType": [
-      "dcat:CatalogRecord"
+      {
+        "@id": "dcat:CatalogRecord"
+      }
     ],
     "schema:about": {
       "@id": "https://doi.org/10.48322/6cfb-rq65"
     },
     "dcterms:conformsTo": [
       {
-        "@id": "https://w3id.org/cdif/core/1.1"
+        "@id": "https://w3id.org/cdif/core/2.0"
       },
       {
-        "@id": "https://w3id.org/cdif/discovery/1.1"
+        "@id": "https://w3id.org/cdif/discovery/2.0"
       },
       {
-        "@id": "https://w3id.org/cdif/data_description/1.1"
+        "@id": "https://w3id.org/cdif/data_description/2.0"
       },
       {
-        "@id": "https://w3id.org/cdif/provenance/1.1"
+        "@id": "https://w3id.org/cdif/provenance/2.0"
       }
     ],
     "schema:maintainer": {

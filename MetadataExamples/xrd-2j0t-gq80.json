@@ -9,7 +9,8 @@
     "cdi": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/",
     "cdif": "https://w3id.org/cdif/",
     "csvw": "http://www.w3.org/ns/csvw#",
-    "prov": "http://www.w3.org/ns/prov#"
+    "prov": "http://www.w3.org/ns/prov#",
+    "wd": "https://www.wikidata.org/entity/"
   },
   "@id": "ada:record_44",
   "@type": [
@@ -70,15 +71,21 @@
       "schema:startDate": "2024-01-28T14:06:04.101222Z",
       "schema:identifier": "20230928_xrd_jsc-ares_orex-500005-0_1",
       "schema:name": "not provided",
-      "prov:used": [
+      "schema:instrument": [
         {
           "@type": [
             "schema:Thing",
             "prov:Entity",
-            "nxs:BaseClass/NXinstrument"
+            "nxs:BaseClass/NXinstrument",
+            "schema:Product"
           ],
           "schema:name": "(JSC-ARES)Malvern PANalytical XPert Pro XRD",
-          "schema:identifier": "MPANX-JSC-ARES"
+          "schema:identifier": "MPANX-JSC-ARES",
+          "schema:additionalType": [
+            {
+              "@id": "wd:Q3099911"
+            }
+          ]
         }
       ],
       "schema:location": {
@@ -322,10 +329,10 @@
     "schema:description": "metadata about documentation for https://doi.org/10.60707/2j0t-gq80",
     "dcterms:conformsTo": [
       {
-        "@id": "https://w3id.org/cdif/core/1.1"
+        "@id": "https://w3id.org/cdif/core/2.0"
       },
       {
-        "@id": "https://w3id.org/cdif/discovery/1.1"
+        "@id": "https://w3id.org/cdif/discovery/2.0"
       },
       {
         "@id": "ada:profile/adaXRD"
