@@ -39,7 +39,7 @@ TIME = Namespace("http://www.w3.org/2006/time#")
 PROV = Namespace("http://www.w3.org/ns/prov#")
 DQV = Namespace("http://www.w3.org/ns/dqv#")
 SPDX = Namespace("http://spdx.org/rdf/terms#")
-CDI = Namespace("http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/")
+CDI = Namespace("http://ddialliance.org/Specification/DDI-CDI/1.1/RDF/")
 SOSO = Namespace("http://science-on-schema.org/1.2.3/validation/shacl#")
 
 # ---------------------------------------------------------------------------

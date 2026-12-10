@@ -33,7 +33,7 @@ NS_PREFIXES = [
     ("http://purl.org/dc/terms/", "dcterms:"),
     ("http://www.w3.org/ns/shacl#", "sh:"),
     ("http://www.w3.org/2006/time#", "time:"),
-    ("http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/", "cdi:"),
+    ("http://ddialliance.org/Specification/DDI-CDI/1.1/RDF/", "cdi:"),
     ("http://spdx.org/rdf/terms#", "spdx:"),
     ("http://www.opengis.net/ont/geosparql#", "geosparql:"),
     ("http://www.w3.org/1999/02/22-rdf-syntax-ns#", "rdf:"),
