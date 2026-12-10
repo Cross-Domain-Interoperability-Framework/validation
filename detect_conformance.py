@@ -86,7 +86,7 @@ except ImportError:
 PREFIXES = """
 PREFIX schema: <http://schema.org/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
-PREFIX cdi: <http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/>
+PREFIX cdi: <http://ddialliance.org/Specification/DDI-CDI/1.1/RDF/>
 PREFIX cdif: <https://w3id.org/cdif/>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX dcat: <http://www.w3.org/ns/dcat#>

@@ -1696,7 +1696,7 @@ def build_output_schema(defs, type_dispatch):
             "dcterms": {"const": "http://purl.org/dc/terms/"},
             "geosparql": {"const": "http://www.opengis.net/ont/geosparql#"},
             "spdx": {"const": "http://spdx.org/rdf/terms#"},
-            "cdi": {"const": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/"},
+            "cdi": {"const": "http://ddialliance.org/Specification/DDI-CDI/1.1/RDF/"},
             "csvw": {"const": "http://www.w3.org/ns/csvw#"},
             "prov": {"const": "http://www.w3.org/ns/prov#"},
             "dcat": {"const": "http://www.w3.org/ns/dcat#"},

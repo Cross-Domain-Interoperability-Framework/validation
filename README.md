@@ -528,7 +528,7 @@ Your JSON-LD metadata documents must include a `@context` with namespace prefixe
 | `geosparql` | `http://www.opengis.net/ont/geosparql#` | Spatial coverage geometry |
 | `prov` | `http://www.w3.org/ns/prov#` | Provenance (wasGeneratedBy) |
 | `dqv` | `http://www.w3.org/ns/dqv#` | Data quality measurements |
-| `cdi` | `http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/` | DDI-CDI variable/data structure properties |
+| `cdi` | `http://ddialliance.org/Specification/DDI-CDI/1.1/RDF/` | DDI-CDI variable/data structure properties |
 | `csvw` | `http://www.w3.org/ns/csvw#` | CSVW tabular data properties (data description level) |
 
 Domain-specific metadata may also use extension namespace prefixes. For example, the XAS (X-ray absorption spectroscopy) test example uses:
