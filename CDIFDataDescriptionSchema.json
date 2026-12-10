@@ -1343,6 +1343,10 @@
                         },
                         {
                             "$ref": "#/$defs/Organization"
+                        },
+                        {
+                            "$ref": "#/$defs/ObjectReference",
+                            "description": "An object reference (an @id only) to a Person or Organization described elsewhere in the document."
                         }
                     ]
                 },
@@ -1381,7 +1385,14 @@
                             "description": "locator to access a landing page for the collection or catalog"
                         },
                         "schema:identifier": {
-                            "$ref": "#/$defs/Identifier",
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "$ref": "#/$defs/Identifier"
+                                }
+                            ],
                             "description": "identifier for the collection or catalog; use identifier_type to provide information on identifier scheme and context for identifier"
                         }
                     }
@@ -1470,7 +1481,7 @@
                                     },
                                     "cdif:isDefinedByRepresentedVariable": {
                                         "$ref": "#/$defs/ObjectReference",
-                                        "description": "The RepresentedVariable this InstanceVariable instantiates. A reference only (@id, nothing else): the point of the link is that the represented-variable-level properties are defined once on the RepresentedVariable and NOT duplicated here, so an inline copy would defeat it. The equivalent link within a data structure is cdif:isDefinedByVariable on cdifDataStructureComponent -- a different name because it means something wider: it accepts an InstanceVariable as well (in DDI-CDI an InstanceVariable IS a RepresentedVariable), and accepts one inline, because a structure may define a variable that exists nowhere else. This property stays narrow: the RepresentedVariable an InstanceVariable instantiates, by reference."
+                                        "description": "The RepresentedVariable this InstanceVariable instantiates. A reference only (@id, nothing else): the point of the link is that the represented-variable-level properties are defined once on the RepresentedVariable and NOT duplicated here, so an inline copy would defeat it. The equivalent link within a data structure is cdif:isDefinedByRepresentedVariable on cdifDataStructureComponent -- a different name because it means something wider: it accepts an InstanceVariable as well (in DDI-CDI an InstanceVariable IS a RepresentedVariable), and accepts one inline, because a structure may define a variable that exists nowhere else. This property stays narrow: the RepresentedVariable an InstanceVariable instantiates, by reference."
                                     },
                                     "cdif:function": {
                                         "type": "array",
@@ -2256,13 +2267,10 @@
                         ]
                     },
                     "dqv:value": {
-                        "description": "The reported result of the quality measure: a string, a number, or a schema:DefinedTerm for a result taken from a vocabulary. The measure itself is identified in dqv:isMeasurementOf.",
+                        "description": "The reported result of the quality measure: a string, or a schema:DefinedTerm for a result taken from a vocabulary. Not a number (review S49). The measure itself is identified in dqv:isMeasurementOf.",
                         "anyOf": [
                             {
                                 "type": "string"
-                            },
-                            {
-                                "type": "number"
                             },
                             {
                                 "$ref": "#/$defs/DefinedTerm"
@@ -4367,7 +4375,14 @@
                             "description": "Identifier for this EnumerationDomain node"
                         },
                         "schema:identifier": {
-                            "$ref": "#/$defs/Identifier",
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "$ref": "#/$defs/Identifier"
+                                }
+                            ],
                             "description": "Identifier for this enumerated (categorical) domain."
                         },
                         "schema:name": {

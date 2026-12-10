@@ -1109,6 +1109,10 @@
                         },
                         {
                             "$ref": "#/$defs/Organization"
+                        },
+                        {
+                            "$ref": "#/$defs/ObjectReference",
+                            "description": "An object reference (an @id only) to a Person or Organization described elsewhere in the document."
                         }
                     ]
                 },
@@ -1147,7 +1151,14 @@
                             "description": "locator to access a landing page for the collection or catalog"
                         },
                         "schema:identifier": {
-                            "$ref": "#/$defs/Identifier",
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "$ref": "#/$defs/Identifier"
+                                }
+                            ],
                             "description": "identifier for the collection or catalog; use identifier_type to provide information on identifier scheme and context for identifier"
                         }
                     }
@@ -1740,13 +1751,10 @@
                         ]
                     },
                     "dqv:value": {
-                        "description": "The reported result of the quality measure: a string, a number, or a schema:DefinedTerm for a result taken from a vocabulary. The measure itself is identified in dqv:isMeasurementOf.",
+                        "description": "The reported result of the quality measure: a string, or a schema:DefinedTerm for a result taken from a vocabulary. Not a number (review S49). The measure itself is identified in dqv:isMeasurementOf.",
                         "anyOf": [
                             {
                                 "type": "string"
-                            },
-                            {
-                                "type": "number"
                             },
                             {
                                 "$ref": "#/$defs/DefinedTerm"
