@@ -54,7 +54,7 @@ class CollapseReferenceSlots(unittest.TestCase):
 
     def test_instance_variable_link_collapses_but_component_definition_stays(self):
         rv = {"@id": "#rv", "@type": ["cdi:RepresentedVariable"], "cdif:name": ["t"]}
-        link, definition = "cdif:isDefinedByRepresentedVariable", "cdif:isDefinedByVariable"
+        link = definition = "cdif:isDefinedByRepresentedVariable"
         doc = {"@id": "#root",
                "schema:variableMeasured": [{"@type": ["cdi:InstanceVariable"], link: dict(rv)}],
                "cdif:hasDataStructureComponent": [{"@type": ["cdi:MeasureComponent"], definition: dict(rv)}]}
