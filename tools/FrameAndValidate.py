@@ -252,7 +252,8 @@ ARRAY_PROPERTIES = [
 # Properties that are arrays only in specific contexts (not globally) are handled
 # via context-aware logic in remove_nulls_and_normalize():
 # - schema:measurementTechnique: array at root, scalar inside variableMeasured
-# - schema:encodingFormat: array on DataDownload/MediaObject, string on EntryPoint
+# - schema:encodingFormat: array everywhere in CDIF 2.0; a string on an EntryPoint and
+#   an OpenAPI content item in CDIF 1.1 (encoding_format_for_cdif_1)
 # - schema:propertyID / schema:alternateName: array inside variableMeasured items
 
 # Term mappings: unprefixed -> prefixed (to match schema expectations)
@@ -885,22 +886,18 @@ def remove_nulls_and_normalize(obj, parent_key=None):
             if about is not None and not isinstance(about, list):
                 result['schema:about'] = [about]
 
-        # schema:encodingFormat: array on DataDownload and on MediaObject
-        # (archive member files in schema:hasPart), string on EntryPoint.
-        # A schema:hasPart item is a manifest part whatever its type -- untyped
-        # parts (NIAID's) carry an encodingFormat the manifest types as an array.
-        # Keyed on the parent rather than added to ARRAY_PROPERTIES because 19
-        # constraints (an OpenAPI content item, a related link's EntryPoint
-        # target) type it as a string; none of those sit under schema:hasPart.
-        if ('schema:DataDownload' in type_list or 'schema:MediaObject' in type_list
-                or parent_key == 'schema:hasPart' and 'schema:EntryPoint' not in type_list):
-            ef = result.get('schema:encodingFormat')
-            if ef is not None and not isinstance(ef, list):
-                result['schema:encodingFormat'] = [ef]
-        elif 'schema:EntryPoint' in type_list:
-            ef = result.get('schema:encodingFormat')
-            if isinstance(ef, list) and len(ef) == 1:
-                result['schema:encodingFormat'] = ef[0]
+        # schema:encodingFormat: an array of strings at EVERY site in CDIF 2.0 since
+        # 2026-12-14 (the mBB name/label/vocabulary decisions): a DataDownload, a
+        # MediaObject, a manifest part, and now a related link's EntryPoint target
+        # and an OpenAPI content item, which were strings until then. Framing
+        # collapses a one-element array to a scalar, so restore it wherever the
+        # property appears. CDIF 1.1 still types the last two as a string;
+        # frame_cdif puts the string back for a record that declares only 1.x
+        # profiles (encoding_format_for_cdif_1). It is done there because the
+        # version is a property of the record, which this function cannot see.
+        ef = result.get('schema:encodingFormat')
+        if ef is not None and not isinstance(ef, list):
+            result['schema:encodingFormat'] = [ef]
 
         # schema:contributor / schema:participant inside Role: unwrap a single-element
         # array to the bare value. Both are in ARRAY_PROPERTIES (a dataset's contributors,
@@ -1070,6 +1067,48 @@ def canonicalize_cdif_prefixes(doc):
 GEN_DELIMS = (':', '/', '?', '#', '[', ']', '@')
 
 
+def declares_only_cdif_1(*docs):
+    """True when the record declares CDIF conformance and every CDIF profile it
+    declares is a 1.x version.
+
+    A record that declares a 2.x profile is a 2.0 record whatever else it lists:
+    a domain profile built on 2.0 keeps its own version number (xasCore/1.2,
+    niaid/1.0) and is always declared beside core/2.0. A record that declares
+    nothing is treated as current, so this is False for it."""
+    majors = set()
+    for d in docs:
+        if not isinstance(d, dict):
+            continue
+        for uri in _declared_conformance(d):
+            if uri.startswith(CDIF_URI_PREFIX):
+                majors.add(uri.rstrip('/').rsplit('/', 1)[-1].split('.', 1)[0])
+    return bool(majors) and majors == {'1'}
+
+
+def encoding_format_for_cdif_1(obj, parent_key=None):
+    """Put schema:encodingFormat back to a string where CDIF 1.1 types it as one.
+
+    remove_nulls_and_normalize wraps the property in an array everywhere, which
+    is what CDIF 2.0 wants. In 1.1 it is an array only on a file -- a
+    DataDownload, a MediaObject or a schema:hasPart item -- and a string on an
+    EntryPoint (a related link's target) and an OpenAPI content item. A
+    one-element array on any other node goes back to the bare string."""
+    if isinstance(obj, list):
+        return [encoding_format_for_cdif_1(x, parent_key) for x in obj]
+    if not isinstance(obj, dict):
+        return obj
+    out = {k: (v if k == '@context' else encoding_format_for_cdif_1(v, k))
+           for k, v in obj.items()}
+    obj_type = out.get('@type', '')
+    type_list = obj_type if isinstance(obj_type, list) else ([obj_type] if obj_type else [])
+    is_file = ('schema:DataDownload' in type_list or 'schema:MediaObject' in type_list
+               or parent_key == 'schema:hasPart' and 'schema:EntryPoint' not in type_list)
+    ef = out.get('schema:encodingFormat')
+    if not is_file and isinstance(ef, list) and len(ef) == 1:
+        out['schema:encodingFormat'] = ef[0]
+    return out
+
+
 def frame_cdif(doc, frame=None, verbose=False):
     """Frame an in-memory CDIF JSON-LD document and normalize it into the form
     the StructuredSchemas validate against. `frame` is a frame object, or None
@@ -1133,6 +1172,12 @@ def frame_cdif(doc, frame=None, verbose=False):
     # Step 5: Post-process to remove nulls, normalize terms and array properties
     say("Post-processing output...")
     result = remove_nulls_and_normalize(result)
+
+    # Step 5b: a CDIF 1.1 record keeps schema:encodingFormat as a string on an
+    # EntryPoint and an OpenAPI content item. Read the declaration from the source
+    # document as well as the framed tree, because framing can drop schema:subjectOf.
+    if declares_only_cdif_1(doc, result):
+        result = encoding_format_for_cdif_1(result)
 
     # Originally gated on a structure-rooted document, because the same keys are
     # typed differently on Dataset / manifest / data-description docs. That held

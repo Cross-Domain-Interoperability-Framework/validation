@@ -197,7 +197,7 @@ batch_validate.py ──> FrameAndValidate.py (JSON Schema)
 - **Context-aware array normalization**: `FrameAndValidate.py` wraps properties in arrays based on the enclosing `@type` context, not globally. Key context-dependent properties:
   - `schema:propertyID`: array inside `schema:variableMeasured` and `schema:additionalProperty` items; string on plain Identifiers
   - `schema:measurementTechnique`: array on `schema:Dataset` (root); scalar `anyOf[string, DefinedTerm]` inside `variableMeasured` items
-  - `schema:encodingFormat`: array on `schema:DataDownload`; string on `schema:EntryPoint` (inside relatedLink/target)
+  - `schema:encodingFormat`: array everywhere for a CDIF 2.0 record (since 2026-12-14); for a record that declares only 1.x profiles, array on `schema:DataDownload` and string on `schema:EntryPoint` (inside relatedLink/target)
   - `schema:alternateName`: array on variableMeasured and Place items; string on Person/Organization
   - `schema:contributor` inside `schema:Role`: unwrapped from single-element array to bare value (root contributor is an array of Role/Person/Org)
   - `schema:about`: array on manifest archive/part nodes (a part pointing at the part it documents); single `{@id}` inside a `schema:subjectOf` catalog record. Keyed on `parent_key != 'schema:subjectOf'`, **not** the catalog-record marker, whose `schema:additionalType` form varies between `'dcat:CatalogRecord'` and `{'@id': 'dcat:CatalogRecord'}` across profiles
