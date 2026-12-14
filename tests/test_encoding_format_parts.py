@@ -19,7 +19,7 @@ import json
 
 import FrameAndValidate as FV
 from FrameAndValidate import (remove_nulls_and_normalize, declares_only_cdif_1,
-                              encoding_format_for_cdif_1)
+                              restore_cdif_1_scalars)
 
 FRAME = json.loads((REPO / "CDIF-frame-2026.jsonld").read_text(encoding="utf-8"))
 
@@ -117,7 +117,7 @@ class EncodingFormatByVersion(unittest.TestCase):
     def test_cdif_1_puts_the_string_back_on_a_link_target_only(self):
         tree = remove_nulls_and_normalize(record(CORE + "1.1"))
         self.assertEqual(formats_of(tree), (["application/json"], ["text/csv"]))
-        self.assertEqual(formats_of(encoding_format_for_cdif_1(tree)),
+        self.assertEqual(formats_of(restore_cdif_1_scalars(tree)),
                          ("application/json", ["text/csv"]))
 
     def test_cdif_1_leaves_manifest_parts_and_several_formats(self):
@@ -125,7 +125,7 @@ class EncodingFormatByVersion(unittest.TestCase):
                                     "schema:encodingFormat": ["application/pdf"]}],
                 "schema:target": {"@type": ["schema:EntryPoint"],
                                   "schema:encodingFormat": ["a/b", "c/d"]}}
-        out = encoding_format_for_cdif_1(tree)
+        out = restore_cdif_1_scalars(tree)
         self.assertEqual(out["schema:hasPart"][0]["schema:encodingFormat"], ["application/pdf"])
         self.assertEqual(out["schema:target"]["schema:encodingFormat"], ["a/b", "c/d"])
 
