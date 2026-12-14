@@ -53,7 +53,7 @@ class CollapseReferenceSlots(unittest.TestCase):
         self.assertEqual(out["cdif:has_PrimaryKey"], key)
 
     def test_instance_variable_link_collapses_but_component_definition_stays(self):
-        rv = {"@id": "#rv", "@type": ["cdi:RepresentedVariable"], "cdif:name": ["t"]}
+        rv = {"@id": "#rv", "@type": ["cdi:RepresentedVariable"], "schema:name": "t"}
         link = definition = "cdif:isDefinedByRepresentedVariable"
         doc = {"@id": "#root",
                "schema:variableMeasured": [{"@type": ["cdi:InstanceVariable"], link: dict(rv)}],

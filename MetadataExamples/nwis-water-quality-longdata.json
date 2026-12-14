@@ -196,9 +196,7 @@
                     "cdi:RepresentedVariable"
                   ],
                   "@id": "ex:rv-ActivityIdentifier",
-                  "cdif:name": [
-                    "ActivityIdentifier"
-                  ],
+                  "schema:name": "ActivityIdentifier",
                   "cdif:hasIntendedDataType": "xsd:string"
                 }
               },
@@ -212,9 +210,7 @@
                     "cdi:DescriptorVariable"
                   ],
                   "@id": "ex:dv-Characteristic",
-                  "cdif:name": [
-                    "CharacteristicName"
-                  ],
+                  "schema:name": "CharacteristicName",
                   "cdif:hasValuesFrom": {
                     "@type": [
                       "cdi:DescriptorValueDomain"
@@ -228,9 +224,7 @@
                             "cdi:RepresentedVariable"
                           ],
                           "@id": "ex:rv-Nitrate",
-                          "cdif:name": [
-                            "Nitrate as N"
-                          ],
+                          "schema:name": "Nitrate as N",
                           "cdif:simpleUnitOfMeasure": "mg/l",
                           "cdif:hasIntendedDataType": "xsd:decimal"
                         }
@@ -242,9 +236,7 @@
                             "cdi:RepresentedVariable"
                           ],
                           "@id": "ex:rv-Ammonia",
-                          "cdif:name": [
-                            "Ammonia as N"
-                          ],
+                          "schema:name": "Ammonia as N",
                           "cdif:simpleUnitOfMeasure": "mg/l",
                           "cdif:hasIntendedDataType": "xsd:decimal"
                         }
@@ -256,9 +248,7 @@
                             "cdi:RepresentedVariable"
                           ],
                           "@id": "ex:rv-Orthophosphate",
-                          "cdif:name": [
-                            "Orthophosphate as P"
-                          ],
+                          "schema:name": "Orthophosphate as P",
                           "cdif:simpleUnitOfMeasure": "mg/l",
                           "cdif:hasIntendedDataType": "xsd:decimal"
                         }
@@ -277,9 +267,7 @@
                     "cdi:RepresentedVariable"
                   ],
                   "@id": "ex:rv-ResultMeasureValue",
-                  "cdif:name": [
-                    "ResultMeasureValue"
-                  ],
+                  "schema:name": "ResultMeasureValue",
                   "cdif:hasIntendedDataType": "xsd:decimal"
                 }
               },
@@ -293,9 +281,7 @@
                     "cdi:RepresentedVariable"
                   ],
                   "@id": "ex:rv-UOM",
-                  "cdif:name": [
-                    "ResultMeasure/MeasureUnitCode"
-                  ],
+                  "schema:name": "ResultMeasure/MeasureUnitCode",
                   "cdif:hasIntendedDataType": "xsd:string"
                 }
               }
@@ -321,8 +307,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "ResultIdentifier",
-          "cdif:displayLabel": "Result identifier",
+          "cdif:displayLabel": ["Result identifier"],
           "cdif:role": "Dimension"
         },
         {
@@ -344,8 +329,7 @@
           "schema:minValue": 0.01,
           "schema:maxValue": 14.07,
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#decimal",
-          "cdif:name": "ResultMeasureValue",
-          "cdif:displayLabel": "Result measure value",
+          "cdif:displayLabel": ["Result measure value"],
           "cdif:role": "ReferenceVariable"
         },
         {
@@ -356,7 +340,8 @@
           ],
           "schema:name": "UOM (Unit of Measure)",
           "schema:alternateName": [
-            "Unit of measurement"
+            "Unit of measurement",
+            "UOM"
           ],
           "schema:description": "String indicating units of measure for the reported analysis result.",
           "schema:propertyID": [
@@ -365,8 +350,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "UOM",
-          "cdif:displayLabel": "Unit of measurement",
+          "cdif:displayLabel": ["Unit of measurement"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -389,8 +373,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "Characteristic",
-          "cdif:displayLabel": "Characteristic name",
+          "cdif:displayLabel": ["Characteristic name"],
           "cdif:role": "Descriptor"
         },
         {
@@ -410,8 +393,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#anyURI",
-          "cdif:name": "CharacteristicURI",
-          "cdif:displayLabel": "Characteristic URI",
+          "cdif:displayLabel": ["Characteristic URI"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -434,8 +416,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "ActivityIdentifier",
-          "cdif:displayLabel": "Activity identifier",
+          "cdif:displayLabel": ["Activity identifier"],
           "cdif:role": "Dimension"
         },
         {
@@ -455,8 +436,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#dateTime",
-          "cdif:name": "ActivityDateTime",
-          "cdif:displayLabel": "Activity date time",
+          "cdif:displayLabel": ["Activity date time"],
           "cdif:role": "Dimension"
         },
         {
@@ -476,8 +456,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "ProjectName",
-          "cdif:displayLabel": "Project name",
+          "cdif:displayLabel": ["Project name"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -500,8 +479,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "ActivityConductingOrganizationText",
-          "cdif:displayLabel": "Activity conducting organization",
+          "cdif:displayLabel": ["Activity conducting organization"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -524,8 +502,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "MonitoringLocationIdentifier",
-          "cdif:displayLabel": "Monitoring location identifier",
+          "cdif:displayLabel": ["Monitoring location identifier"],
           "cdif:role": "Dimension"
         },
         {
@@ -545,8 +522,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#decimal",
-          "cdif:name": "Latitude",
-          "cdif:displayLabel": "Latitude",
+          "cdif:displayLabel": ["Latitude"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -569,8 +545,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#decimal",
-          "cdif:name": "Longitude",
-          "cdif:displayLabel": "Longitude",
+          "cdif:displayLabel": ["Longitude"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -593,8 +568,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "SampleCollectionMethod",
-          "cdif:displayLabel": "Sample collection method",
+          "cdif:displayLabel": ["Sample collection method"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -617,8 +591,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "ResultSampleFractionText",
-          "cdif:displayLabel": "Result sample fraction",
+          "cdif:displayLabel": ["Result sample fraction"],
           "cdif:role": "Dimension"
         },
         {
@@ -638,8 +611,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "ResultValueTypeName",
-          "cdif:displayLabel": "Result value type",
+          "cdif:displayLabel": ["Result value type"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -662,8 +634,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "ResultCommentText",
-          "cdif:displayLabel": "Result comment",
+          "cdif:displayLabel": ["Result comment"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -687,8 +658,7 @@
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#decimal",
           "cdif:simpleUnitOfMeasure": "feet",
-          "cdif:name": "DepthMeasure",
-          "cdif:displayLabel": "Depth measure",
+          "cdif:displayLabel": ["Depth measure"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -711,8 +681,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "ResultAnalyticalMethod",
-          "cdif:displayLabel": "Result analytical method",
+          "cdif:displayLabel": ["Result analytical method"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -735,8 +704,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#string",
-          "cdif:name": "MethodName",
-          "cdif:displayLabel": "Method name",
+          "cdif:displayLabel": ["Method name"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -759,8 +727,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#date",
-          "cdif:name": "LastUpdated",
-          "cdif:displayLabel": "Last updated",
+          "cdif:displayLabel": ["Last updated"],
           "cdif:role": "Attribute",
           "cdif:qualifies": {
             "@id": "ex:var-ResultMeasureValue"
@@ -780,8 +747,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#decimal",
-          "cdif:name": "Nitrogen",
-          "cdif:displayLabel": "Nitrogen concentration",
+          "cdif:displayLabel": ["Nitrogen concentration"],
           "cdif:role": "Measure"
         },
         {
@@ -798,8 +764,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#decimal",
-          "cdif:name": "Nitrate",
-          "cdif:displayLabel": "Nitrate concentration",
+          "cdif:displayLabel": ["Nitrate concentration"],
           "cdif:role": "Measure"
         },
         {
@@ -816,8 +781,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#decimal",
-          "cdif:name": "Ammonia and ammonium as N",
-          "cdif:displayLabel": "Ammonia and ammonium as nitrogen (N)",
+          "cdif:displayLabel": ["Ammonia and ammonium as nitrogen (N)"],
           "cdif:role": "Measure"
         },
         {
@@ -834,8 +798,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#decimal",
-          "cdif:name": "Orthophosphate as P",
-          "cdif:displayLabel": "Orthophosphate as P",
+          "cdif:displayLabel": ["Orthophosphate as P"],
           "cdif:role": "Measure"
         },
         {
@@ -852,8 +815,7 @@
             }
           ],
           "cdif:physicalDataType": "https://www.w3.org/TR/xmlschema-2/#decimal",
-          "cdif:name": "Phosphorus",
-          "cdif:displayLabel": "Phosphorus",
+          "cdif:displayLabel": ["Phosphorus"],
           "cdif:role": "Measure"
         }
       ],
