@@ -67,10 +67,12 @@ ARRAY_PROPERTIES = [
     'schema:query-input',
     'schema:participant',
     'schema:additionalProperty',
-    # cdif:name is type: array in all 41 places it is constrained across every
-    # resolved schema, and a string in none -- so restoring it is unambiguous.
-    # It went unnoticed while the component's variable link was collapsed to a
-    # bare {@id} by REFERENCE_ONLY_KEYS: the name never survived to be validated.
+    # cdif:name is here for CDIF 1.1 records only. The 1.1 schemas type it as an
+    # array at every site and a string at none, so restoring the array is
+    # unambiguous there. CDIF 2.0 replaced it with a single-string schema:name on
+    # 2026-12-14 (mBB #201) and no 2.0 schema constrains cdif:name any more, so
+    # wrapping a leftover one changes no 2.0 verdict. Do not add schema:name here:
+    # it is a plain string everywhere.
     'cdif:name',
     # An activity commonly uses several instruments in one role, so the
     # profiles pin prov:used's schema:instrument wrapper to an array.
@@ -410,7 +412,9 @@ CLASS_REFERENCE_ONLY_KEYS = {
 }
 
 # Keys the (bare-structure) schema requires as arrays but framing collapses to a
-# scalar / single object when there is exactly one value.
+# scalar / single object when there is exactly one value. cdif:name is kept for
+# CDIF 1.1 structures; 2.0 names a variable with a single-string schema:name
+# (mBB #201), which needs no wrapping.
 STRUCTURE_ARRAY_KEYS = ('cdif:name', 'cdif:qualifies', 'cdif:semantic')
 
 
@@ -832,7 +836,9 @@ def remove_nulls_and_normalize(obj, parent_key=None):
         # were plain strings in 1.1 and were exempted here until 2026-12-04 (mBB review
         # V8). Framing collapses a one-element array to a scalar, which is how ["Jan"]
         # on a cdi:Category became "Jan" and failed a schema the source document
-        # satisfied.
+        # satisfied. Since mBB #201 an item may also be a language-tagged value
+        # ({"@value", "@language"}); a lone one frames to a bare object, which is
+        # wrapped here like a lone string.
         if 'cdif:displayLabel' in result and not isinstance(result['cdif:displayLabel'], list):
             result['cdif:displayLabel'] = [result['cdif:displayLabel']]
 
