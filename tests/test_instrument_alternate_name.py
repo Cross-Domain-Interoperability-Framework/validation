@@ -78,7 +78,7 @@ class VocabularyValuesAreArrays(unittest.TestCase):
     """Array-only in CDIF 2.0 since mBB #202; one value in CDIF 1.1."""
 
     TERM = {"@type": ["schema:DefinedTerm"], "schema:name": "OGC:WMS"}
-    NAMES = ("schema:serviceType", "dqv:isMeasurementOf", "oa:motivatedBy", "schema:statType")
+    NAMES = ("schema:serviceType", "oa:motivatedBy", "schema:statType")
 
     def test_lone_value_is_wrapped(self):
         for name in self.NAMES + ("schema:measurementMethod", "schema:programmingLanguage",
@@ -99,6 +99,18 @@ class VocabularyValuesAreArrays(unittest.TestCase):
             self.assertEqual(out[name], "text", name)
             both = restore_cdif_1_scalars({name: ["a", "b"]})
             self.assertEqual(both[name], ["a", "b"], name)
+
+
+class QualityMeasureIsOneValue(unittest.TestCase):
+    """dqv:isMeasurementOf names ONE measure, in CDIF 1.1 and 2.0 alike."""
+
+    def test_lone_value_is_not_wrapped(self):
+        for value in ("Completeness", {"@type": ["schema:DefinedTerm"], "schema:name": "Completeness"},
+                      {"@id": "https://www.w3.org/ns/dqv#Completeness"}):
+            out = remove_nulls_and_normalize({"@type": ["dqv:QualityMeasurement"],
+                                              "dqv:isMeasurementOf": value})
+            self.assertEqual(out["dqv:isMeasurementOf"], value)
+            self.assertEqual(restore_cdif_1_scalars(out)["dqv:isMeasurementOf"], value)
 
 
 if __name__ == "__main__":
