@@ -444,6 +444,14 @@ def build_resolver(source, schema_map=None, cache_dir=None,
 
 CDIF_URI_PREFIX = "https://w3id.org/cdif/"
 
+# Profiles tested whenever the record's content uses them, declared or not
+# (maintainer decision, 2026-12-16). cdifCore does not read schema:hasPart, so a
+# record that lists parts and declares core alone would have its parts tested by
+# nothing. The manifest class is detected on presence alone -- schema:hasPart on
+# a Dataset or on a distribution -- so "detected but not declared" is exactly
+# "the record carries schema:hasPart and does not say so".
+TESTED_WHEN_USED = ("https://w3id.org/cdif/manifest/2.0",)
+
 
 def conformance_consistency(doc, declared):
     """Compare the profiles the record DECLARES against those its content
@@ -499,7 +507,9 @@ def conformance_consistency(doc, declared):
 
 def run_conformance(doc, resolver, do_schema=True, do_shacl=True,
                     frame=None, verbose=False):
-    """Validate one CDIF JSON-LD document against every profile it claims.
+    """Validate one CDIF JSON-LD document against every profile it claims,
+    and against each TESTED_WHEN_USED profile its content uses without
+    claiming (those entries carry "declared": False).
 
     Discovers conformsTo URIs from the catalog record, frames the document
     once (for JSON Schema), then validates against each profile's schema and
@@ -509,6 +519,7 @@ def run_conformance(doc, resolver, do_schema=True, do_shacl=True,
           "conformsTo": [uri, ...],          # discovered, ignored-prefix filtered
           "profiles": [
             {"uri": uri,
+             "declared": bool,               # False: tested on content alone
              "schema": {"status": <s>, "errors": [...]},
              "shacl":  {"status": <s>, "errors": [...]}},
             ...
@@ -533,9 +544,17 @@ def run_conformance(doc, resolver, do_schema=True, do_shacl=True,
 
     uris = [u for u in extract_conforms_to(doc) if not is_ignored_uri(u)]
 
+    # Do the declared conformsTo URIs match what the content actually
+    # supports? The comparison itself is reported, not enforced -- it does not
+    # feed total_violations -- but a TESTED_WHEN_USED profile it finds in use
+    # and undeclared is validated below like a declared one.
+    check = conformance_consistency(doc, uris)
+    used = [u for u in TESTED_WHEN_USED
+            if u in ((check or {}).get("undeclared") or [])]
+
     framed = None
     frame_error = None
-    if do_schema and uris:
+    if do_schema and (uris or used):
         try:
             framed = frame_doc(doc, frame or DEFAULT_FRAME)
         except Exception as e:
@@ -543,12 +562,9 @@ def run_conformance(doc, resolver, do_schema=True, do_shacl=True,
 
     result = {"conformsTo": uris, "profiles": [], "total_violations": 0}
 
-    # Among the tests: do the declared conformsTo URIs match what the
-    # content actually supports? Reported, not enforced -- it does not
-    # feed total_violations.
-    result["conformance_check"] = conformance_consistency(doc, uris)
+    result["conformance_check"] = check
 
-    for uri in uris:
+    for uri in uris + used:
         if verbose:
             print(f"\nResolving artifacts for {uri}...", file=sys.stderr)
 
@@ -594,8 +610,8 @@ def run_conformance(doc, resolver, do_schema=True, do_shacl=True,
                              "errors": [{"message":
                                          f"SHACL resolve/validate error: {e}"}]}
 
-        result["profiles"].append({"uri": uri, "schema": schema_res,
-                                   "shacl": shacl_res})
+        result["profiles"].append({"uri": uri, "declared": uri not in used,
+                                   "schema": schema_res, "shacl": shacl_res})
         result["total_violations"] += (len(schema_res["errors"])
                                        + len(shacl_res["errors"]))
 
@@ -634,6 +650,9 @@ def print_profile_section(prof):
     """Print one per-profile section for single-file mode."""
     print(f"\n{'='*70}")
     print(f"Profile: {prof['uri']}")
+    if not prof.get("declared", True):
+        print("  not declared by the record; tested because its content "
+              "uses this profile")
     print(f"{'='*70}")
 
     s = prof["schema"]
@@ -778,6 +797,8 @@ def run_batch(directory, resolver, do_schema, do_shacl, frame,
         for prof in result["profiles"]:
             uri = prof["uri"]
             short = short_uri(uri)
+            if not prof.get("declared", True):
+                short += " (not declared)"
             viol = _profile_violations(prof)
             stats = profile_stats.setdefault(
                 uri, {"pass": 0, "fail": 0, "sample_errors": []})
