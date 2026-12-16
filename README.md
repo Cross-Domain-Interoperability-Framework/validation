@@ -247,6 +247,17 @@ to specify a profile up front.
    not support is not a pass. `total_violations` still counts only schema and
    SHACL results, so that number does not change meaning.
 
+   **One under-claim is tested rather than only reported: Manifest.** A record
+   that carries `schema:hasPart` on a Dataset or on a distribution is validated
+   against `manifest/2.0` whether or not it declares it (`TESTED_WHEN_USED`,
+   2026-12-16). cdifCore does not read `schema:hasPart` — the property belongs
+   to cdifManifest alone — so a record that lists parts and declares core only
+   would otherwise have its parts tested by nothing. That profile's section is
+   headed `not declared by the record`, its entry in `profiles` carries
+   `"declared": false`, and its results count in `total_violations` like any
+   other. It always reports at least the Manifest shapes' own "must declare
+   manifest/2.0" Violation; the record's Core result is unaffected.
+
    Only the **six detectable profiles** are compared — `detect_conformance`
    emits from a fixed registry (core, discovery, data_description,
    data_structure, provenance, manifest), so a record declaring `codelist/1.1`

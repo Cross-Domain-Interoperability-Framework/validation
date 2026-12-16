@@ -128,6 +128,11 @@ python batch_validate.py
 A `subjectOf` pointing at e.g. a related publication won't accidentally drive
 profile validation, even if it carries its own `conformsTo`.
 
+One profile is also tested on content alone: a record that carries
+`schema:hasPart` on a Dataset or a distribution is validated against
+`manifest/2.0` even when it does not declare it (`TESTED_WHEN_USED`), because
+cdifCore does not read `schema:hasPart`.
+
 ### Regenerate schemas after building block changes
 
 ```bash
