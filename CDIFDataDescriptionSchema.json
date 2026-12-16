@@ -196,6 +196,7 @@
         "schema:url": {
             "type": "string",
             "format": "uri",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$",
             "description": "Web Location of a page describing the dataset (landing page), typically providing links or instructions to get the actual resource content; analogous to dcat:accessURL. If a direct link is available to get the data, put in distribution/contentUrl"
         },
         "schema:distribution": {
@@ -232,7 +233,8 @@
                                     },
                                     "schema:contentUrl": {
                                         "type": "string",
-                                        "format": "uri"
+                                        "format": "uri",
+                                        "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$"
                                     },
                                     "schema:encodingFormat": {
                                         "type": "array",
@@ -340,11 +342,6 @@
                                         "then": {
                                             "required": [
                                                 "schema:contentUrl"
-                                            ]
-                                        },
-                                        "else": {
-                                            "required": [
-                                                "schema:hasPart"
                                             ]
                                         }
                                     }
@@ -890,7 +887,8 @@
                             },
                             "schema:url": {
                                 "type": "string",
-                                "format": "uri"
+                                "format": "uri",
+                                "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$"
                             },
                             "schema:encodingFormat": {
                                 "type": "array",
@@ -1395,6 +1393,7 @@
                         "schema:url": {
                             "type": "string",
                             "format": "uri",
+                            "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$",
                             "description": "locator to access a landing page for the collection or catalog"
                         },
                         "schema:identifier": {
@@ -3370,6 +3369,7 @@
                 "schema:url": {
                     "type": "string",
                     "format": "uri",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$",
                     "description": "web-resolveable string for the identifier; host name part is location of a resolver that will return some representation for the given identifier value. E.g. https://doi.org/10.5066/F7VX0DMQ "
                 }
             },
@@ -3461,24 +3461,13 @@
                     "type": "string"
                 },
                 "@type": {
+                    "description": "Must include schema:Organization. Other type tokens may sit beside it, for example a more specific kind of organization such as schema:FundingAgency, schema:Consortium or schema:ResearchOrganization; that kind may be given in schema:additionalType instead.",
                     "default": [
                         "schema:Organization"
                     ],
                     "type": "array",
                     "items": {
-                        "type": "string",
-                        "enum": [
-                            "schema:Organization",
-                            "schema:FundingAgency",
-                            "schema:Consortium",
-                            "schema:Corporation",
-                            "schema:EducationalOrganization",
-                            "schema:FundingScheme",
-                            "schema:GovernmentOrganization",
-                            "schema:NGO",
-                            "schema:Project",
-                            "schema:ResearchOrganization"
-                        ]
+                        "type": "string"
                     },
                     "contains": {
                         "const": "schema:Organization"
@@ -3624,7 +3613,8 @@
                         },
                         "schema:url": {
                             "type": "string",
-                            "format": "uri"
+                            "format": "uri",
+                            "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$"
                         }
                     },
                     "required": [
@@ -3681,11 +3671,11 @@
             ]
         },
         "Reference": {
-            "description": "Schema for a labeled link, a profile of schema.org/CreativeWork: a resolvable URL with an optional name and description. Optionally carries the DCAT relation surface (dcat:hadRole, dcterms:relation) for a link that expresses a typed relationship rather than a plain reference.\nThose two properties were a separate block, cdifDataType/cdifReference, which was an allOf of this schema plus exactly those two optional properties and nothing else -- its dcat:Relationship co-type mandate had already been removed because it made every labeled link unsatisfiable and broke every schema:license example that followed schema.org's own advice. Since both are optional, folding them in here changes no document's validity while removing a block and five levels of $defs/Reference indirection. cdifReference was retired 2026-09-23.",
+            "description": "Schema for a labeled link, a profile of schema.org/CreativeWork: a resolvable URL (schema:url, required) with an optional name and description. @type must contain schema:CreativeWork, and that is the only type required; other types may be declared beside it. Optionally carries the DCAT relation surface (dcat:hadRole, dcterms:relation) for a link that also expresses a typed relationship; such a link may add dcat:Relationship to @type, but a node typed dcat:Relationship alone is not a labeled link and does not validate.",
             "type": "object",
             "properties": {
                 "@type": {
-                    "description": "Either construct, or both. A labeled link is a schema:CreativeWork at a URL; a dcat:Relationship is DCAT's association class for a typed relation to another resource. A node may declare both -- CDIF's own relation examples do -- but NEITHER IS REQUIRED TO ACCOMPANY THE OTHER.\nThat is the whole point of the anyOf. Until 2026-09-08 this block's Relation half required contains: dcat:Relationship while the labeled-link half required contains: schema:CreativeWork, and under allOf both applied to every instance, so an ordinary labeled link was unsatisfiable. Of profile-core's licenses the 29 plain strings and 1 @id-reference passed while the 10 that followed schema.org's own recommendation -- \"use schema:CreativeWork to provide a label (name) for the license\" -- failed. 412782113 fixed that by deleting the dcat:Relationship mandate outright, which left the JSON Schema with no notion of dcat:Relationship at all while rules.shacl went on targeting it as a class. A pure DCAT relation then met a SHACL requirement with no schema counterpart. This anyOf restores the type to the schema WITHOUT restoring the conjunction.",
+                    "description": "Must contain schema:CreativeWork: a labeled link is a work at a URL. Other types may be listed beside it. A link that also expresses a DCAT relation may add dcat:Relationship, with dcat:hadRole and dcterms:relation; a node typed dcat:Relationship alone is not a labeled link.",
                     "default": [
                         "schema:CreativeWork"
                     ],
@@ -3694,18 +3684,9 @@
                         "type": "string"
                     },
                     "minItems": 1,
-                    "anyOf": [
-                        {
-                            "contains": {
-                                "const": "schema:CreativeWork"
-                            }
-                        },
-                        {
-                            "contains": {
-                                "const": "dcat:Relationship"
-                            }
-                        }
-                    ]
+                    "contains": {
+                        "const": "schema:CreativeWork"
+                    }
                 },
                 "schema:name": {
                     "type": "string"
@@ -3715,7 +3696,8 @@
                 },
                 "schema:url": {
                     "type": "string",
-                    "format": "uri"
+                    "format": "uri",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$"
                 },
                 "dcat:hadRole": {
                     "description": "Role of the related resource. Present only on a link that expresses a relationship; a plain labeled link such as a license omits it.\nDCAT's declared range is dcat:Role (dcat.ttl: rdfs:range dcat:Role, and dcat:Role rdfs:subClassOf skos:Concept), so the DCAT-native form is a node typed dcat:Role. That form was NOT accepted here before 2026-10-01: this property was cdifConceptOrTermOrString alone, which matches a bare string, a sealed @id reference, a schema:DefinedTerm or a skos:Concept -- none of which a dcat:Role-typed node satisfies, because JSON Schema does no subclass reasoning.\ndcat:Role is added as a branch rather than replacing the others, so the DCAT-native form becomes valid without invalidating anything already written. Note this leaves CDIF LOOSER than DCAT, deliberately: DCAT's range is dcat:Role alone, and CDIF also accepts a plain skos:Concept, a DefinedTerm, an @id reference and a string. That is the same both-forms stance taken on dcterms:relation, and it is a choice rather than an oversight -- do not read the extra branches as something not yet tightened.",
@@ -3756,34 +3738,15 @@
                         },
                         {
                             "type": "string",
-                            "format": "uri"
+                            "format": "uri",
+                            "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$"
                         }
                     ]
                 }
             },
             "required": [
-                "@type"
-            ],
-            "allOf": [
-                {
-                    "if": {
-                        "required": [
-                            "@type"
-                        ],
-                        "properties": {
-                            "@type": {
-                                "contains": {
-                                    "const": "schema:CreativeWork"
-                                }
-                            }
-                        }
-                    },
-                    "then": {
-                        "required": [
-                            "schema:url"
-                        ]
-                    }
-                }
+                "@type",
+                "schema:url"
             ]
         },
         "RoleFiller": {
@@ -3908,6 +3871,7 @@
                         {
                             "type": "string",
                             "format": "uri",
+                            "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$",
                             "description": "link to a web page useful for interpreting the variable"
                         },
                         {
@@ -4195,7 +4159,8 @@
                             "anyOf": [
                                 {
                                     "type": "string",
-                                    "format": "uri"
+                                    "format": "uri",
+                                    "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$"
                                 },
                                 {
                                     "$ref": "#/$defs/ObjectReference"
@@ -4442,7 +4407,8 @@
                                                         },
                                                         "schema:url": {
                                                             "type": "string",
-                                                            "format": "uri"
+                                                            "format": "uri",
+                                                            "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$"
                                                         }
                                                     }
                                                 }
@@ -4456,6 +4422,7 @@
                                         "schema:url": {
                                             "type": "string",
                                             "format": "uri",
+                                            "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$",
                                             "description": "Web location of a page describing the codelist. Where there is none, use the OGC nil URI http://www.opengis.net/def/nil/OGC/0/missing, the default.",
                                             "default": "http://www.opengis.net/def/nil/OGC/0/missing"
                                         },
