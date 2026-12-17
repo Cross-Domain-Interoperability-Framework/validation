@@ -10,7 +10,7 @@
             "properties": {
                 "schema": {
                     "const": "http://schema.org/",
-                    "description": "Must be http://schema.org/ (http, not https). https://schema.org/ is a different IRI: under it schema:Dataset expands to a term no CDIF shape targets, and this const rejects it. Many generators emit an https schema.org context, so check it first when a record fails here (review G11)."
+                    "description": "Must be http://schema.org/ (http, not https). https://schema.org/ is a different IRI: under it schema:Dataset expands to a term no CDIF shape targets, and this const rejects it. Many generators emit an https schema.org context, so check it first when a record fails here."
                 },
                 "dcterms": {
                     "const": "http://purl.org/dc/terms/"
@@ -56,6 +56,9 @@
                 },
                 "wd": {
                     "const": "https://www.wikidata.org/entity/"
+                },
+                "cdifa1": {
+                    "const": "https://w3id.org/cdif/access/profile1/"
                 }
             },
             "required": [
@@ -171,6 +174,677 @@
                     },
                     {
                         "$ref": "#/$defs/Reference"
+                    },
+                    {
+                        "title": "ODRL Offer",
+                        "description": "an ODRL Offer stating the conditions as a machine-actionable policy (CDIF Access)",
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "title": "ODRL Policy",
+                                "description": "An ODRL 2.2 Policy (https://www.w3.org/TR/odrl-model/#policy): a group of permissions, prohibitions and obligations, typed by one of its subclasses: Set (the default), Offer, Agreement, Request, Ticket, Assertion or Privacy. A target or party given at policy level applies to every rule (https://www.w3.org/TR/odrl-model/#composition), so each subclass requirement below is met by the policy-level property or by that property on every rule concerned. The subclass requirements are those stated in the ODRL vocabulary (https://www.w3.org/ns/odrl/2/ODRL22.ttl); requirements on meaning (e.g. an Offer grants no privileges to an assignee) cannot be checked by a schema.",
+                                "type": "object",
+                                "properties": {
+                                    "@context": {
+                                        "type": "object",
+                                        "description": "JSON-LD namespace prefixes for ODRL properties.",
+                                        "properties": {
+                                            "odrl": {
+                                                "const": "http://www.w3.org/ns/odrl/2/"
+                                            }
+                                        }
+                                    },
+                                    "@id": {
+                                        "description": "Globally unique IRI for the policy (ODRL uid).",
+                                        "type": "string",
+                                        "format": "iri"
+                                    },
+                                    "@type": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "contains": {
+                                            "enum": [
+                                                "odrl:Policy",
+                                                "odrl:Set",
+                                                "odrl:Offer",
+                                                "odrl:Agreement",
+                                                "odrl:Request",
+                                                "odrl:Ticket",
+                                                "odrl:Assertion",
+                                                "odrl:Privacy"
+                                            ]
+                                        }
+                                    },
+                                    "odrl:profile": {
+                                        "description": "ODRL profiles the policy conforms to.",
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/ObjectReference"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "$ref": "#/$defs/ObjectReference"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "odrl:inheritFrom": {
+                                        "description": "Parent policies whose rules this policy inherits.",
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/ObjectReference"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "$ref": "#/$defs/ObjectReference"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "odrl:conflict": {
+                                        "description": "Strategy for resolving conflicts between permissions and prohibitions (odrl:conflict). Closed: ODRL defines exactly these three.",
+                                        "type": "object",
+                                        "properties": {
+                                            "@id": {
+                                                "enum": [
+                                                    "odrl:invalid",
+                                                    "http://www.w3.org/ns/odrl/2/invalid",
+                                                    "odrl:perm",
+                                                    "http://www.w3.org/ns/odrl/2/perm",
+                                                    "odrl:prohibit",
+                                                    "http://www.w3.org/ns/odrl/2/prohibit"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "@id"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "odrl:target": {
+                                        "$ref": "#/$defs/Target"
+                                    },
+                                    "odrl:assigner": {
+                                        "$ref": "#/$defs/PartyRef"
+                                    },
+                                    "odrl:assignee": {
+                                        "$ref": "#/$defs/PartyRef"
+                                    },
+                                    "odrl:permission": {
+                                        "type": "array",
+                                        "items": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/$defs/Rule"
+                                                },
+                                                {
+                                                    "properties": {
+                                                        "@type": {
+                                                            "contains": {
+                                                                "const": "odrl:Permission"
+                                                            }
+                                                        },
+                                                        "odrl:duty": {
+                                                            "description": "Duties that must be fulfilled before the permission can be exercised.",
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/$defs/Duty"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "odrl:prohibition": {
+                                        "type": "array",
+                                        "items": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/$defs/Rule"
+                                                },
+                                                {
+                                                    "properties": {
+                                                        "@type": {
+                                                            "contains": {
+                                                                "const": "odrl:Prohibition"
+                                                            }
+                                                        },
+                                                        "odrl:remedy": {
+                                                            "description": "Duties owed if the prohibition is infringed.",
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/$defs/Duty"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "odrl:obligation": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/$defs/Duty"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "@type",
+                                    "@id"
+                                ],
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "odrl:permission"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "odrl:prohibition"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "odrl:obligation"
+                                        ]
+                                    }
+                                ],
+                                "allOf": [
+                                    {
+                                        "if": {
+                                            "properties": {
+                                                "@type": {
+                                                    "contains": {
+                                                        "const": "odrl:Set"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "@type"
+                                            ]
+                                        },
+                                        "then": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/$defs/hasTarget"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "if": {
+                                            "properties": {
+                                                "@type": {
+                                                    "contains": {
+                                                        "const": "odrl:Offer"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "@type"
+                                            ]
+                                        },
+                                        "then": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/$defs/hasPermissionOrProhibition"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/hasAssigner"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "if": {
+                                            "properties": {
+                                                "@type": {
+                                                    "contains": {
+                                                        "const": "odrl:Agreement"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "@type"
+                                            ]
+                                        },
+                                        "then": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/$defs/hasPermissionOrProhibition"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/hasAssigner"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/hasAssignee"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "if": {
+                                            "properties": {
+                                                "@type": {
+                                                    "contains": {
+                                                        "const": "odrl:Request"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "@type"
+                                            ]
+                                        },
+                                        "then": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/$defs/hasPermissionOrProhibition"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/hasTarget"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/hasAssignee"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "if": {
+                                            "properties": {
+                                                "@type": {
+                                                    "contains": {
+                                                        "const": "odrl:Ticket"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "@type"
+                                            ]
+                                        },
+                                        "then": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/$defs/hasPermissionOrProhibition"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/hasTarget"
+                                                },
+                                                {
+                                                    "description": "A Ticket names no assignee; it is granted to whoever holds it.",
+                                                    "not": {
+                                                        "anyOf": [
+                                                            {
+                                                                "required": [
+                                                                    "odrl:assignee"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "properties": {
+                                                                    "odrl:permission": {
+                                                                        "contains": {
+                                                                            "required": [
+                                                                                "odrl:assignee"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "odrl:permission"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "properties": {
+                                                                    "odrl:prohibition": {
+                                                                        "contains": {
+                                                                            "required": [
+                                                                                "odrl:assignee"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "odrl:prohibition"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "if": {
+                                            "properties": {
+                                                "@type": {
+                                                    "contains": {
+                                                        "const": "odrl:Assertion"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "@type"
+                                            ]
+                                        },
+                                        "then": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/$defs/hasPermissionOrProhibition"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/hasTarget"
+                                                },
+                                                {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/$defs/hasAssigner"
+                                                        },
+                                                        {
+                                                            "$ref": "#/$defs/hasAssignee"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "if": {
+                                            "properties": {
+                                                "@type": {
+                                                    "contains": {
+                                                        "const": "odrl:Privacy"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "@type"
+                                            ]
+                                        },
+                                        "then": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/$defs/hasPermissionOrProhibition"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/hasTarget"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/hasAssigner"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/hasAssignee"
+                                                },
+                                                {
+                                                    "description": "The rules must include a duty describing obligations on the use of personal information.",
+                                                    "anyOf": [
+                                                        {
+                                                            "required": [
+                                                                "odrl:obligation"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "properties": {
+                                                                "odrl:permission": {
+                                                                    "contains": {
+                                                                        "required": [
+                                                                            "odrl:duty"
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "odrl:permission"
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        ],
+                        "properties": {
+                            "@context": {
+                                "type": "object",
+                                "description": "JSON-LD namespace prefixes for ODRL policy properties. Not required: an Offer embedded in a CDIF record inherits the record's @context.",
+                                "properties": {
+                                    "odrl": {
+                                        "const": "http://www.w3.org/ns/odrl/2/"
+                                    },
+                                    "cdifa1": {
+                                        "const": "https://w3id.org/cdif/access/profile1/"
+                                    },
+                                    "rdf": {
+                                        "const": "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                                    },
+                                    "xsd": {
+                                        "const": "http://www.w3.org/2001/XMLSchema#"
+                                    }
+                                }
+                            },
+                            "@type": {
+                                "description": "Always includes odrl:Offer.",
+                                "contains": {
+                                    "const": "odrl:Offer"
+                                }
+                            },
+                            "@id": {
+                                "description": "Globally unique, resolvable IRI for this Offer (the spreadsheet's uid). A resolver should be able to return application/ld+json, not only an HTML page."
+                            },
+                            "odrl:profile": {
+                                "description": "The CDIF Access ODRL profile this policy uses, which supplies the cdifa1: actions the ODRL core vocabulary lacks (download, assent, datadestruction, ...). OPEN: nothing is published at this IRI yet, and it names a .ttl file where ODRL expects a profile identifier. The cdifa1: form is accepted because compaction under the cdifa1 prefix rewrites the full IRI to it.",
+                                "type": "object",
+                                "properties": {
+                                    "@id": {
+                                        "enum": [
+                                            "https://w3id.org/cdif/access/profile1/cdifa1.ttl",
+                                            "cdifa1:cdifa1.ttl"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "@id"
+                                ]
+                            },
+                            "odrl:target": {
+                                "$ref": "#/$defs/Target",
+                                "description": "Asset all rules apply to, if given once at policy level (range odrl:Asset)."
+                            },
+                            "odrl:assigner": {
+                                "$ref": "#/$defs/PartyRef",
+                                "description": "The party issuing the Offer, normally the repository or data custodian, given once at policy level (range odrl:Party). ODRL also accepts an assigner on every rule instead; CDIF asks for the policy-level form. The spreadsheet does not list an assigner yet."
+                            },
+                            "odrl:assignee": {
+                                "$ref": "#/$defs/PartyRef",
+                                "description": "Party all rules apply to, if given once at policy level (range odrl:Party)."
+                            },
+                            "odrl:permission": {
+                                "description": "Actions a user may perform on the target (usage conditions).",
+                                "type": "array",
+                                "minItems": 1,
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "odrl:target": {
+                                            "$ref": "#/$defs/Target",
+                                            "description": "The asset, normally a distribution or data service (range odrl:Asset)."
+                                        },
+                                        "odrl:output": {
+                                            "$ref": "#/$defs/Target",
+                                            "description": "An asset created by exercising the action (range odrl:Asset)."
+                                        },
+                                        "odrl:action": {
+                                            "$ref": "#/$defs/OdrlAction",
+                                            "description": "The permitted action (range odrl:Action). OPEN: the cdifa1 action vocabulary is not defined, so values are not enumerated; whether it is an ODRL profile or a standalone controlled vocabulary is still to be settled."
+                                        },
+                                        "odrl:assigner": {
+                                            "$ref": "#/$defs/PartyRef",
+                                            "description": "Party granting this permission, if not given at policy level (range odrl:Party)."
+                                        },
+                                        "odrl:assignee": {
+                                            "$ref": "#/$defs/PartyRef",
+                                            "description": "Who may exercise the permission (range odrl:Party), as a party or a (refined) PartyCollection, e.g. registered users located in the UK. This is the book's form; the spreadsheet scopes users with odrl:constraint instead. OPEN: settle on one, or say when each is used."
+                                        },
+                                        "odrl:constraint": {
+                                            "description": "Conditions on exercising the permission (range odrl:Constraint), e.g. only users located in the UK (the spreadsheet's way of scoping users; see odrl:assignee).",
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/$defs/OdrlConstraint"
+                                            }
+                                        },
+                                        "odrl:duty": {
+                                            "description": "Access conditions (range odrl:Duty): actions that must be completed before the permitted action, e.g. assent to an End User Licence before download.",
+                                            "type": "array",
+                                            "items": {
+                                                "description": "A permission duty carrying the accessConditionMarker. The spreadsheet gives the duty action as 1..*; ODRL allows one action per rule, so several pre-conditions are several duties. OPEN: the spreadsheet does not say what an assent duty assents to (e.g. which licence document); a duty target is one candidate. OPEN: the spreadsheet lists constraint @type with cardinality 1 but gives no value and omits it on this constraint, so it is optional.",
+                                                "type": "object",
+                                                "properties": {
+                                                    "odrl:action": {
+                                                        "$ref": "#/$defs/OdrlAction",
+                                                        "description": "The action to complete first, e.g. cdifa1:assent (range odrl:Action)."
+                                                    },
+                                                    "odrl:constraint": {
+                                                        "description": "Must include the accessConditionMarker (range odrl:Constraint).",
+                                                        "type": "array",
+                                                        "items": {
+                                                            "$ref": "#/$defs/OdrlConstraint"
+                                                        },
+                                                        "contains": {
+                                                            "description": "The constraint odrl:event odrl:lt odrl:policyUsage: the duty must be fulfilled before the permission is exercised. In CDIF Access this is what marks a duty as an access condition. Each operand accepts the odrl: compact IRI and the full IRI.",
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "odrl:leftOperand": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "@id": {
+                                                                            "enum": [
+                                                                                "odrl:event",
+                                                                                "http://www.w3.org/ns/odrl/2/event"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "@id"
+                                                                    ]
+                                                                },
+                                                                "odrl:operator": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "@id": {
+                                                                            "enum": [
+                                                                                "odrl:lt",
+                                                                                "http://www.w3.org/ns/odrl/2/lt"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "@id"
+                                                                    ]
+                                                                },
+                                                                "odrl:rightOperand": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "@id": {
+                                                                            "enum": [
+                                                                                "odrl:policyUsage",
+                                                                                "http://www.w3.org/ns/odrl/2/policyUsage"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "@id"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "odrl:leftOperand",
+                                                                "odrl:operator",
+                                                                "odrl:rightOperand"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "required": [
+                                                    "odrl:action",
+                                                    "odrl:constraint"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "odrl:target",
+                                        "odrl:action"
+                                    ]
+                                }
+                            },
+                            "odrl:obligation": {
+                                "description": "Actions every user of the target must perform (range odrl:Duty), e.g. destroy the data at the end of a project. The spreadsheet gives 1..*; drafted as 0..* because an Offer with only permissions is common. OPEN: confirm.",
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/$defs/Duty"
+                                }
+                            },
+                            "odrl:prohibition": {
+                                "description": "Actions a user must not perform (range odrl:Prohibition), e.g. share TRE credentials.",
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "odrl:target": {
+                                            "$ref": "#/$defs/Target",
+                                            "description": "The asset (range odrl:Asset)."
+                                        },
+                                        "odrl:output": {
+                                            "$ref": "#/$defs/Target",
+                                            "description": "An asset created by exercising the action (range odrl:Asset)."
+                                        },
+                                        "odrl:action": {
+                                            "$ref": "#/$defs/OdrlAction",
+                                            "description": "The prohibited action (range odrl:Action)."
+                                        },
+                                        "odrl:assigner": {
+                                            "$ref": "#/$defs/PartyRef",
+                                            "description": "Party issuing this prohibition, if not given at policy level (range odrl:Party)."
+                                        },
+                                        "odrl:assignee": {
+                                            "$ref": "#/$defs/PartyRef",
+                                            "description": "Who the prohibition applies to (range odrl:Party)."
+                                        },
+                                        "odrl:constraint": {
+                                            "description": "Conditions under which the prohibition applies (range odrl:Constraint).",
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/$defs/OdrlConstraint"
+                                            }
+                                        },
+                                        "odrl:remedy": {
+                                            "description": "Duties owed if the prohibition is infringed (range odrl:Duty).",
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/$defs/Duty"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "odrl:target",
+                                        "odrl:action"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "@type",
+                            "@id",
+                            "odrl:profile",
+                            "odrl:assigner",
+                            "odrl:permission"
+                        ]
                     }
                 ]
             }
@@ -366,7 +1040,7 @@
                                 "items": {
                                     "$ref": "#/$defs/cdifConceptOrTermOrString"
                                 },
-                                "description": "specify the kind of service. An array since 2026-12-14; each item is a string, an @id reference, a schema:DefinedTerm or an inline skos:Concept. Ideally this should be a resolvable identifier. Currently there is no widely adopted registry for serviceType identifiers, in large part because services might be defined at different levels of granularity, and classifications might focus on function, data formats, thematic content, security, or other aspects of the service definition. For interoperability, there must be an external arrangement between data providers and consumers on the strings that will be used to specify service types."
+                                "description": "specify the kind of service. An array; each item is a string, an @id reference, a schema:DefinedTerm or an inline skos:Concept. Ideally this should be a resolvable identifier. Currently there is no widely adopted registry for serviceType identifiers, in large part because services might be defined at different levels of granularity, and classifications might focus on function, data formats, thematic content, security, or other aspects of the service definition. For interoperability, there must be an external arrangement between data providers and consumers on the strings that will be used to specify service types."
                             },
                             "schema:termsOfService": {
                                 "description": "Description of access privileges required to use the API, e.g. registration, licensing, payments. Note that access constraints applying to all distributions of the resource should be specified in the access constraints for the resource description as a whole.",
@@ -496,6 +1170,7 @@
                                                 }
                                             },
                                             "required": [
+                                                "@type",
                                                 "schema:urlTemplate"
                                             ]
                                         },
@@ -537,7 +1212,10 @@
                                                         "$ref": "#/$defs/ObjectReference"
                                                     }
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "@type"
+                                            ]
                                         },
                                         "schema:object": {
                                             "type": "object",
@@ -556,7 +1234,10 @@
                                                 "schema:description": {
                                                     "type": "string"
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "@type"
+                                            ]
                                         },
                                         "schema:query-input": {
                                             "type": "array",
@@ -595,6 +1276,7 @@
                                                     }
                                                 },
                                                 "required": [
+                                                    "@type",
                                                     "schema:valueName",
                                                     "schema:description"
                                                 ]
@@ -622,9 +1304,9 @@
         },
         "schema:relatedLink": {
             "type": "array",
-            "description": "Links to related resources. schema:linkRelationship says how the target relates to this resource. Defined by schemaorgProperties/linkRole since 2026-09-23; it was inline here, which is why schemaorgProperties/instrument could not reuse it and defined the same property as a labeled link instead.",
+            "description": "Links to related resources. schema:linkRelationship says how the target relates to this resource. Defined by schemaorgProperties/linkRole.",
             "items": {
-                "description": "A typed link, implemented as a schema.org LinkRole: schema:linkRelationship names how the target relates to the subject, and schema:target carries the EntryPoint actually being linked to.\nThis is the right shape when the relationship itself is the point -- \"this is the canonical version of\", \"this is the download endpoint for\". Where the value is simply a work at a URL, such as a license or a terms-of-service document, use schemaorgProperties/labeledLink instead: a licence is a work, not a role, and wrapping it in a Role forces every consumer through an indirection to reach the thing itself.\nDefined here as a block rather than inline in a profile (where it lived until 2026-09-23) so that more than one consumer can reuse it. While it was inline in cdifCore, schemaorgProperties/instrument could not reach it and defined schema:relatedLink as a labeled link instead -- the same property carrying two different shapes depending on which node held it.",
+                "description": "A typed link, implemented as a schema.org LinkRole: schema:linkRelationship names how the target relates to the subject, and schema:target carries the EntryPoint actually being linked to.\nThis is the right shape when the relationship itself is the point -- \"this is the canonical version of\", \"this is the download endpoint for\". Where the value is simply a work at a URL, such as a license or a terms-of-service document, use schemaorgProperties/labeledLink instead: a licence is a work, not a role, and wrapping it in a Role forces every consumer through an indirection to reach the thing itself.\nDefined here as a block rather than inline in a profile so that more than one consumer can reuse it.",
                 "type": "object",
                 "properties": {
                     "@type": {
@@ -675,7 +1357,7 @@
                                 "items": {
                                     "type": "string"
                                 },
-                                "description": "registered MIME types are expected; an array of strings since 2026-12-14"
+                                "description": "registered MIME types are expected; an array of strings"
                             }
                         },
                         "required": [
@@ -906,7 +1588,7 @@
                         "minItems": 1
                     },
                     "schema:identifier": {
-                        "description": "identifier for a particular grant: a PropertyValue, or a plain string (a URI or a grant number), as on Dataset, Person and Organization (review IG-1.1-grantIdentifier).",
+                        "description": "identifier for a particular grant: a PropertyValue, or a plain string (a URI or a grant number), as on Dataset, Person and Organization.",
                         "anyOf": [
                             {
                                 "$ref": "#/$defs/Identifier"
@@ -939,6 +1621,9 @@
                         ]
                     }
                 },
+                "required": [
+                    "@type"
+                ],
                 "anyOf": [
                     {
                         "required": [
@@ -1028,7 +1713,7 @@
         },
         "schema:subjectOf": {
             "type": "object",
-            "description": "A catalog record, the metadata about a CDIF description. It is typed schema:Dataset and marked as a catalog record by the IRI reference {\"@id\": \"dcat:CatalogRecord\"} in schema:additionalType. dcat:CatalogRecord is never an @type, on this node or any other (review G1). See https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion on how to make assertion about the sample registration and metadata distinct from statements about the physical object",
+            "description": "A catalog record, the metadata about a CDIF description. It is typed schema:Dataset and marked as a catalog record by the IRI reference {\"@id\": \"dcat:CatalogRecord\"} in schema:additionalType. dcat:CatalogRecord is never an @type, on this node or any other. See https://github.com/Cross-Domain-Interoperability-Framework/Discovery/issues/13 for discussion on how to make assertion about the sample registration and metadata distinct from statements about the physical object",
             "properties": {
                 "@type": {
                     "type": "array",
@@ -1074,7 +1759,7 @@
                 },
                 "schema:description": {
                     "type": "string",
-                    "description": "Free-text description of the metadata record -- what it is and where it came from, not the resource it describes. Declared so the property the implementation guide documents is type-checked (review IG-1.1-crDescription)."
+                    "description": "Free-text description of the metadata record -- what it is and where it came from, not the resource it describes. Declared so the property the implementation guide documents is type-checked."
                 },
                 "schema:about": {
                     "$ref": "#/$defs/ObjectReference",
@@ -1173,7 +1858,10 @@
                             ],
                             "description": "identifier for the collection or catalog; use identifier_type to provide information on identifier scheme and context for identifier"
                         }
-                    }
+                    },
+                    "required": [
+                        "@type"
+                    ]
                 }
             },
             "required": [
@@ -1199,7 +1887,7 @@
                 "type": "object",
                 "properties": {
                     "@type": {
-                        "description": "Must include schema:PropertyValue - a measured VALUE - or schema:PropertyValueSpecification - a SPECIFICATION of one, stating the permitted range, default or unit rather than an observed result. Protocol and method descriptions declare the latter, and pinning the array to PropertyValue alone left them no valid spelling. Additional type URIs may be included.",
+                        "description": "Must include schema:PropertyValue - a measured VALUE - or schema:PropertyValueSpecification - a SPECIFICATION of one, stating the permitted range, default or unit rather than an observed result. Protocol and method descriptions declare the latter. Additional type URIs may be included.",
                         "type": "array",
                         "items": {
                             "type": "string"
@@ -1235,21 +1923,21 @@
                     },
                     "schema:measurementTechnique": {
                         "$ref": "#/$defs/cdifConceptOrTermOrString",
-                        "description": "Text description or URI specifying how values for the variable were obtained. A string, an object reference, a schema:DefinedTerm or an inline skos:Concept, the shared cdifConceptOrTermOrString union used for the dataset-level property; until 2026-12-01 this hand-written anyOf omitted skos:Concept (review K6)."
+                        "description": "Text description or URI specifying how values for the variable were obtained. A string, an object reference, a schema:DefinedTerm or an inline skos:Concept, the shared cdifConceptOrTermOrString union used for the dataset-level property."
                     },
                     "schema:propertyID": {
                         "type": "array",
                         "items": {
                             "$ref": "#/$defs/cdifConceptOrTermOrString"
                         },
-                        "description": "identifier or name for the property concept. Each a string, an @id reference, a schema:DefinedTerm or an inline skos:Concept (the shared cdifConceptOrTermOrString union since 2026-12-14)."
+                        "description": "identifier or name for the property concept. Each a string, an @id reference, a schema:DefinedTerm or an inline skos:Concept (the shared cdifConceptOrTermOrString union)."
                     },
                     "schema:unitText": {
                         "type": "string",
-                        "description": "Unit of measurement as text. On a variable typed both schema:PropertyValue and cdi:InstanceVariable, schema:unitText / schema:unitCode are the unit properties, and cdif:simpleUnitOfMeasure may also appear; a RepresentedVariable, or an InstanceVariable that is not also a PropertyValue, uses simpleUnitOfMeasure instead (review F3)."
+                        "description": "Unit of measurement as text. On a variable typed both schema:PropertyValue and cdi:InstanceVariable, schema:unitText / schema:unitCode are the unit properties, and cdif:simpleUnitOfMeasure may also appear; a RepresentedVariable, or an InstanceVariable that is not also a PropertyValue, uses simpleUnitOfMeasure instead."
                     },
                     "schema:unitCode": {
-                        "description": "URI or code identifying the unit of measure, as a string or a schema:DefinedTerm. An @id reference or a skos:Concept is not accepted here (decided 2026-12-14); put a unit IRI in the string.",
+                        "description": "URI or code identifying the unit of measure, as a string or a schema:DefinedTerm. An @id reference or a skos:Concept is not accepted here; put a unit IRI in the string.",
                         "anyOf": [
                             {
                                 "type": "string"
@@ -1316,7 +2004,7 @@
                     },
                     "schema:name": {
                         "$ref": "#/$defs/cdifConceptOrTermOrString",
-                        "description": "A place name for the location. A place is a thing in the world, so the name may be a string or a vocabulary value, such as a gazetteer entry (a schema:DefinedTerm, an inline skos:Concept or an @id reference; the shared cdifConceptOrTermOrString union since 2026-12-14). Other names go in schema:alternateName, other identifiers in schema:sameAs."
+                        "description": "A place name for the location. A place is a thing in the world, so the name may be a string or a vocabulary value, such as a gazetteer entry (a schema:DefinedTerm, an inline skos:Concept or an @id reference; the shared cdifConceptOrTermOrString union). Other names go in schema:alternateName, other identifiers in schema:sameAs."
                     },
                     "schema:identifier": {
                         "description": "Formal identifier for this place (e.g. ROR identifier for a facility).",
@@ -1736,12 +2424,8 @@
                         "minItems": 1
                     },
                     "dqv:isMeasurementOf": {
-                        "description": "specify the quality measure that is reported. An array since 2026-12-14; each item is a name, an ID ref, a Defined Term or an inline skos:Concept (the shared cdifConceptOrTermOrString union)",
-                        "type": "array",
-                        "minItems": 1,
-                        "items": {
-                            "$ref": "#/$defs/cdifConceptOrTermOrString"
-                        }
+                        "$ref": "#/$defs/cdifConceptOrTermOrString",
+                        "description": "specify the quality measure that is reported: ONE value -- a name, an ID ref, a Defined Term or an inline skos:Concept (the shared cdifConceptOrTermOrString union). A quality measurement reports the result of ONE measure, which is what pairs it with the single dqv:value below -- two measures in one measurement would leave the result ambiguous between them."
                     },
                     "dqv:value": {
                         "$ref": "#/$defs/cdifConceptOrTermOrString",
@@ -2278,7 +2962,7 @@
                     ]
                 },
                 "schema:inDefinedTermSet": {
-                    "description": "The controlled vocabulary responsible for this keyword, as EITHER a plain URI string identifying the vocabulary, OR an object reference ({\"@id\": \"<uri>\"}) to a vocabulary defined elsewhere in the document. Both forms are already in use across CDIF profiles and downstream ADA building blocks; permitting only the string form made the object form - the natural JSON-LD spelling of a reference - invalid, while this class's own union-type policy above explicitly anticipates both.",
+                    "description": "The controlled vocabulary responsible for this keyword, as EITHER a plain URI string identifying the vocabulary, OR an object reference ({\"@id\": \"<uri>\"}) to a vocabulary defined elsewhere in the document. Both forms are already in use across CDIF profiles and downstream ADA building blocks.",
                     "anyOf": [
                         {
                             "type": "string"
@@ -2331,8 +3015,31 @@
                 }
             ]
         },
+        "Duty": {
+            "allOf": [
+                {
+                    "$ref": "#/$defs/Rule"
+                },
+                {
+                    "properties": {
+                        "@type": {
+                            "contains": {
+                                "const": "odrl:Duty"
+                            }
+                        },
+                        "odrl:consequence": {
+                            "description": "Further duties owed if this duty is not fulfilled.",
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/Duty"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
         "Identifier": {
-            "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. This block is the schema:PropertyValue object: @type and\nschema:value or schema:url are required. A plain string is accepted only where\nthe using schema adds its own string branch, as cdifCore does for the\nDataset's schema:identifier (review IG-1.5-schemaIdentifier).\n",
+            "description": "Properties for a schema.org identifier (schema:PropertyValue pattern).\n**Union-type policy:** In CDIF profile UML models an attribute typed as\nschema:Identifier / schema:PropertyValue is represented by a single attribute\nof that class type. This block is the schema:PropertyValue object: @type and\nschema:value or schema:url are required. A plain string is accepted only where\nthe using schema adds its own string branch, as cdifCore does for the\nDataset's schema:identifier.\n",
             "type": "object",
             "properties": {
                 "@type": {
@@ -2424,6 +3131,358 @@
             ],
             "additionalProperties": false
         },
+        "OdrlAction": {
+            "title": "ODRL Action",
+            "description": "An ODRL 2.2 Action (https://www.w3.org/TR/odrl-model/#action) as used in a rule: either a reference to the action ({\"@id\": \"odrl:use\"}), or, when the action itself is narrowed, an object holding the action in rdf:value plus odrl:refinement constraints (e.g. print, at most 1200 dpi). Actions are open IRIs (odrlTerms), so ODRL profile actions validate.",
+            "type": "object",
+            "properties": {
+                "@context": {
+                    "type": "object",
+                    "description": "JSON-LD namespace prefixes for ODRL properties.",
+                    "properties": {
+                        "odrl": {
+                            "const": "http://www.w3.org/ns/odrl/2/"
+                        },
+                        "rdf": {
+                            "const": "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                        }
+                    }
+                }
+            },
+            "anyOf": [
+                {
+                    "description": "Reference to an ODRL Action action. Open: any IRI is accepted, so ODRL profile terms (e.g. cdifa1:) validate; the examples list the 42 non-deprecated ODRL 2.2 Action terms.",
+                    "type": "object",
+                    "properties": {
+                        "@id": {
+                            "type": "string",
+                            "examples": [
+                                "odrl:acceptTracking",
+                                "odrl:aggregate",
+                                "odrl:annotate",
+                                "odrl:anonymize",
+                                "odrl:archive",
+                                "odrl:attribute",
+                                "odrl:compensate",
+                                "odrl:concurrentUse",
+                                "odrl:delete",
+                                "odrl:derive",
+                                "odrl:digitize",
+                                "odrl:display",
+                                "odrl:distribute",
+                                "odrl:ensureExclusivity",
+                                "odrl:execute",
+                                "odrl:extract",
+                                "odrl:give",
+                                "odrl:grantUse",
+                                "odrl:include",
+                                "odrl:index",
+                                "odrl:inform",
+                                "odrl:install",
+                                "odrl:modify",
+                                "odrl:move",
+                                "odrl:nextPolicy",
+                                "odrl:obtainConsent",
+                                "odrl:play",
+                                "odrl:present",
+                                "odrl:print",
+                                "odrl:read",
+                                "odrl:reproduce",
+                                "odrl:reviewPolicy",
+                                "odrl:sell",
+                                "odrl:stream",
+                                "odrl:synchronize",
+                                "odrl:textToSpeech",
+                                "odrl:transfer",
+                                "odrl:transform",
+                                "odrl:translate",
+                                "odrl:uninstall",
+                                "odrl:use",
+                                "odrl:watermark"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "@id"
+                    ],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "rdf:value": {
+                            "description": "Reference to an ODRL Action action. Open: any IRI is accepted, so ODRL profile terms (e.g. cdifa1:) validate; the examples list the 42 non-deprecated ODRL 2.2 Action terms.",
+                            "type": "object",
+                            "properties": {
+                                "@id": {
+                                    "type": "string",
+                                    "examples": [
+                                        "odrl:acceptTracking",
+                                        "odrl:aggregate",
+                                        "odrl:annotate",
+                                        "odrl:anonymize",
+                                        "odrl:archive",
+                                        "odrl:attribute",
+                                        "odrl:compensate",
+                                        "odrl:concurrentUse",
+                                        "odrl:delete",
+                                        "odrl:derive",
+                                        "odrl:digitize",
+                                        "odrl:display",
+                                        "odrl:distribute",
+                                        "odrl:ensureExclusivity",
+                                        "odrl:execute",
+                                        "odrl:extract",
+                                        "odrl:give",
+                                        "odrl:grantUse",
+                                        "odrl:include",
+                                        "odrl:index",
+                                        "odrl:inform",
+                                        "odrl:install",
+                                        "odrl:modify",
+                                        "odrl:move",
+                                        "odrl:nextPolicy",
+                                        "odrl:obtainConsent",
+                                        "odrl:play",
+                                        "odrl:present",
+                                        "odrl:print",
+                                        "odrl:read",
+                                        "odrl:reproduce",
+                                        "odrl:reviewPolicy",
+                                        "odrl:sell",
+                                        "odrl:stream",
+                                        "odrl:synchronize",
+                                        "odrl:textToSpeech",
+                                        "odrl:transfer",
+                                        "odrl:transform",
+                                        "odrl:translate",
+                                        "odrl:uninstall",
+                                        "odrl:use",
+                                        "odrl:watermark"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "@id"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "odrl:refinement": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "$ref": "#/$defs/OdrlConstraint"
+                            }
+                        }
+                    },
+                    "required": [
+                        "rdf:value",
+                        "odrl:refinement"
+                    ]
+                }
+            ]
+        },
+        "OdrlConstraint": {
+            "title": "ODRL Constraint",
+            "description": "An ODRL 2.2 Constraint (https://www.w3.org/TR/odrl-model/#constraint) or LogicalConstraint (https://www.w3.org/TR/odrl-model/#constraint-logical). A Constraint compares a left operand with a right operand using an operator, e.g. odrl:spatial odrl:eq <country>. A LogicalConstraint combines constraints with exactly one of odrl:and, odrl:or, odrl:xone or odrl:andSequence. Operands and operators are open IRIs (odrlTerms), so ODRL profile terms validate.",
+            "type": "object",
+            "properties": {
+                "@context": {
+                    "type": "object",
+                    "description": "JSON-LD namespace prefixes for ODRL properties.",
+                    "properties": {
+                        "odrl": {
+                            "const": "http://www.w3.org/ns/odrl/2/"
+                        }
+                    }
+                }
+            },
+            "anyOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "@id": {
+                            "description": "Optional; needed when a LogicalConstraint refers to this constraint by reference.",
+                            "type": "string",
+                            "format": "iri"
+                        },
+                        "@type": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "contains": {
+                                "const": "odrl:Constraint"
+                            }
+                        },
+                        "odrl:leftOperand": {
+                            "description": "Reference to an ODRL LeftOperand left operand. Open: any IRI is accepted, so ODRL profile terms (e.g. cdifa1:) validate; the examples list the 32 non-deprecated ODRL 2.2 LeftOperand terms.",
+                            "type": "object",
+                            "properties": {
+                                "@id": {
+                                    "type": "string",
+                                    "examples": [
+                                        "odrl:absolutePosition",
+                                        "odrl:absoluteSize",
+                                        "odrl:absoluteSpatialPosition",
+                                        "odrl:absoluteTemporalPosition",
+                                        "odrl:count",
+                                        "odrl:dateTime",
+                                        "odrl:delayPeriod",
+                                        "odrl:deliveryChannel",
+                                        "odrl:elapsedTime",
+                                        "odrl:event",
+                                        "odrl:fileFormat",
+                                        "odrl:industry",
+                                        "odrl:language",
+                                        "odrl:media",
+                                        "odrl:meteredTime",
+                                        "odrl:payAmount",
+                                        "odrl:percentage",
+                                        "odrl:product",
+                                        "odrl:purpose",
+                                        "odrl:recipient",
+                                        "odrl:relativePosition",
+                                        "odrl:relativeSize",
+                                        "odrl:relativeSpatialPosition",
+                                        "odrl:relativeTemporalPosition",
+                                        "odrl:resolution",
+                                        "odrl:spatial",
+                                        "odrl:spatialCoordinates",
+                                        "odrl:systemDevice",
+                                        "odrl:timeInterval",
+                                        "odrl:unitOfCount",
+                                        "odrl:version",
+                                        "odrl:virtualLocation"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "@id"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "odrl:operator": {
+                            "description": "Reference to an ODRL Operator operator. Open: any IRI is accepted, so ODRL profile terms (e.g. cdifa1:) validate; the examples list the 12 non-deprecated ODRL 2.2 Operator terms.",
+                            "type": "object",
+                            "properties": {
+                                "@id": {
+                                    "type": "string",
+                                    "examples": [
+                                        "odrl:eq",
+                                        "odrl:gt",
+                                        "odrl:gteq",
+                                        "odrl:hasPart",
+                                        "odrl:isA",
+                                        "odrl:isAllOf",
+                                        "odrl:isAnyOf",
+                                        "odrl:isNoneOf",
+                                        "odrl:isPartOf",
+                                        "odrl:lt",
+                                        "odrl:lteq",
+                                        "odrl:neq"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "@id"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "odrl:rightOperand": {
+                            "description": "A literal, a value object ({\"@value\", \"@type\"}) or an {@id} reference."
+                        },
+                        "odrl:rightOperandReference": {
+                            "$ref": "#/$defs/ObjectReference",
+                            "description": "An IRI whose dereferenced value is the right operand."
+                        },
+                        "odrl:dataType": {
+                            "$ref": "#/$defs/ObjectReference",
+                            "description": "Datatype of the right operand, e.g. xsd:decimal."
+                        },
+                        "odrl:unit": {
+                            "$ref": "#/$defs/ObjectReference",
+                            "description": "Unit of the right operand, e.g. a currency or unit of measure."
+                        },
+                        "odrl:status": {
+                            "description": "The current value of the left operand, for comparison with the right operand."
+                        }
+                    },
+                    "required": [
+                        "odrl:leftOperand",
+                        "odrl:operator"
+                    ],
+                    "anyOf": [
+                        {
+                            "required": [
+                                "odrl:rightOperand"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "odrl:rightOperandReference"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "@id": {
+                            "type": "string",
+                            "format": "iri"
+                        },
+                        "@type": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "contains": {
+                                "const": "odrl:LogicalConstraint"
+                            }
+                        },
+                        "odrl:and": {
+                            "$ref": "#/$defs/constraintList",
+                            "description": "All of the constraints must be satisfied."
+                        },
+                        "odrl:or": {
+                            "$ref": "#/$defs/constraintList",
+                            "description": "At least one of the constraints must be satisfied."
+                        },
+                        "odrl:xone": {
+                            "$ref": "#/$defs/constraintList",
+                            "description": "Exactly one of the constraints must be satisfied."
+                        },
+                        "odrl:andSequence": {
+                            "$ref": "#/$defs/constraintList",
+                            "description": "All of the constraints must be satisfied, in order."
+                        }
+                    },
+                    "oneOf": [
+                        {
+                            "required": [
+                                "odrl:and"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "odrl:or"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "odrl:xone"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "odrl:andSequence"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
         "Organization": {
             "type": "object",
             "properties": {
@@ -2455,7 +3514,7 @@
                     "description": "string label for organization that is meaningful for human users"
                 },
                 "schema:alternateName": {
-                    "description": "other labels by which the organization might be known, as an array of strings. A single plain string was also accepted until 2026-12-14.",
+                    "description": "other labels by which the organization might be known, as an array of strings.",
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -2513,6 +3572,165 @@
                 }
             ]
         },
+        "PartyRef": {
+            "description": "A party, as a reference or a Party or PartyCollection node.",
+            "anyOf": [
+                {
+                    "$ref": "#/$defs/ObjectReference"
+                },
+                {
+                    "title": "ODRL Party",
+                    "description": "An ODRL 2.2 Party (https://www.w3.org/TR/odrl-model/#party) or PartyCollection (https://www.w3.org/TR/odrl-model/#party-collection): who takes a role (assigner, assignee) in a rule. A Party is a person, organization or agent identified by its IRI. A PartyCollection is a group of parties: either the collection itself, identified by @id, or a subset of one, where odrl:source names the collection and odrl:refinement narrows it (e.g. registered users located in the UK).",
+                    "type": "object",
+                    "properties": {
+                        "@context": {
+                            "type": "object",
+                            "description": "JSON-LD namespace prefixes for ODRL and schema.org properties.",
+                            "properties": {
+                                "odrl": {
+                                    "const": "http://www.w3.org/ns/odrl/2/"
+                                },
+                                "schema": {
+                                    "const": "http://schema.org/"
+                                }
+                            }
+                        }
+                    },
+                    "anyOf": [
+                        {
+                            "description": "Typed odrl:Party, schema:Person or schema:Organization. ODRL declares odrl:Party a subclass of schema:Person or schema:Organization (among FOAF and vCard classes), and gives odrl:assigner and odrl:assignee the range odrl:Party, so a schema.org-typed node in those roles is an odrl:Party without saying so. A schema:Person is validated by the person block and a schema:Organization by the organization block. A person or an organization may also carry odrl:Party.",
+                            "type": "object",
+                            "properties": {
+                                "@type": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "@id": {
+                                    "type": "string",
+                                    "format": "iri"
+                                }
+                            },
+                            "required": [
+                                "@type",
+                                "@id"
+                            ],
+                            "anyOf": [
+                                {
+                                    "properties": {
+                                        "@type": {
+                                            "contains": {
+                                                "const": "odrl:Party"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "properties": {
+                                        "@type": {
+                                            "contains": {
+                                                "const": "schema:Person"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "properties": {
+                                        "@type": {
+                                            "contains": {
+                                                "const": "schema:Organization"
+                                            }
+                                        }
+                                    }
+                                }
+                            ],
+                            "allOf": [
+                                {
+                                    "if": {
+                                        "properties": {
+                                            "@type": {
+                                                "contains": {
+                                                    "const": "schema:Person"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "then": {
+                                        "$ref": "#/$defs/Person"
+                                    }
+                                },
+                                {
+                                    "if": {
+                                        "properties": {
+                                            "@type": {
+                                                "contains": {
+                                                    "const": "schema:Organization"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "then": {
+                                        "$ref": "#/$defs/Organization"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "description": "Per ODRL, a refined collection is identified through odrl:source, so odrl:refinement requires odrl:source.",
+                            "type": "object",
+                            "properties": {
+                                "@type": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "contains": {
+                                        "const": "odrl:PartyCollection"
+                                    }
+                                },
+                                "@id": {
+                                    "type": "string",
+                                    "format": "iri"
+                                },
+                                "odrl:source": {
+                                    "$ref": "#/$defs/ObjectReference",
+                                    "description": "The collection this one is drawn from."
+                                },
+                                "odrl:refinement": {
+                                    "description": "Constraints selecting the members of odrl:source that belong to this collection.",
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "items": {
+                                        "$ref": "#/$defs/OdrlConstraint"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "@type"
+                            ],
+                            "anyOf": [
+                                {
+                                    "required": [
+                                        "@id"
+                                    ]
+                                },
+                                {
+                                    "required": [
+                                        "odrl:source"
+                                    ]
+                                }
+                            ],
+                            "dependentRequired": {
+                                "odrl:refinement": [
+                                    "odrl:source"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
         "Person": {
             "description": "schema for cdif profile of schema.org/Person",
             "type": "object",
@@ -2550,19 +3768,29 @@
                     ]
                 },
                 "schema:alternateName": {
-                    "description": "other labels by which the person might be known, as an array of strings. A single plain string was also accepted until 2026-12-14.",
+                    "description": "other labels by which the person might be known, as an array of strings.",
                     "type": "array",
                     "items": {
                         "type": "string"
                     }
                 },
                 "schema:affiliation": {
-                    "$ref": "#/$defs/Organization",
-                    "description": "if affiliation is present, value must be a schema:Organization."
+                    "description": "if affiliation is present, value must be a schema:Organization, or an array of schema:Organization.",
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Organization"
+                        },
+                        {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/Organization"
+                            }
+                        }
+                    ]
                 },
                 "schema:contactPoint": {
                     "type": "object",
-                    "description": "An email address or a contact web page (a form, an issue tracker), or both; at least one is required. Schema.org also allows telephone and postal contacts. A URL-only contact is ordinary in DCAT (a vcard:Kind with only vcard:hasURL), so requiring email made such records invalid.",
+                    "description": "An email address or a contact web page (a form, an issue tracker), or both; at least one is required. Schema.org also allows telephone and postal contacts. A URL-only contact is ordinary in DCAT (a vcard:Kind with only vcard:hasURL), so email is not required.",
                     "properties": {
                         "@type": {
                             "default": [
@@ -2670,7 +3898,7 @@
                     "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:[^\\s]*$"
                 },
                 "dcat:hadRole": {
-                    "description": "Role of the related resource. Present only on a link that expresses a relationship; a plain labeled link such as a license omits it.\nDCAT's declared range is dcat:Role (dcat.ttl: rdfs:range dcat:Role, and dcat:Role rdfs:subClassOf skos:Concept), so the DCAT-native form is a node typed dcat:Role. That form was NOT accepted here before 2026-10-01: this property was cdifConceptOrTermOrString alone, which matches a bare string, a sealed @id reference, a schema:DefinedTerm or a skos:Concept -- none of which a dcat:Role-typed node satisfies, because JSON Schema does no subclass reasoning.\ndcat:Role is added as a branch rather than replacing the others, so the DCAT-native form becomes valid without invalidating anything already written. Note this leaves CDIF LOOSER than DCAT, deliberately: DCAT's range is dcat:Role alone, and CDIF also accepts a plain skos:Concept, a DefinedTerm, an @id reference and a string. That is the same both-forms stance taken on dcterms:relation, and it is a choice rather than an oversight -- do not read the extra branches as something not yet tightened.",
+                    "description": "Role of the related resource. Present only on a link that expresses a relationship; a plain labeled link such as a license omits it.\nDCAT's declared range is dcat:Role (dcat.ttl: rdfs:range dcat:Role, and dcat:Role rdfs:subClassOf skos:Concept), so the DCAT-native form is a node typed dcat:Role. It is a branch of its own beside cdifConceptOrTermOrString, which matches a bare string, a sealed @id reference, a schema:DefinedTerm or a skos:Concept -- none of which a dcat:Role-typed node satisfies, because JSON Schema does no subclass reasoning.\nNote this leaves CDIF LOOSER than DCAT, deliberately: DCAT's range is dcat:Role alone, and CDIF also accepts a plain skos:Concept, a DefinedTerm, an @id reference and a string. That is the same both-forms stance taken on dcterms:relation, and it is a choice rather than an oversight -- do not read the extra branches as something not yet tightened.",
                     "anyOf": [
                         {
                             "description": "A dcat:Role -- DCAT's declared range for dcat:hadRole. Defined inline rather than as its own building block because nothing else in the register needs it yet; dcat:hadRole's domain is owl:unionOf [prov:Attribution, dcat:Relationship], so promote it to a block if a qualified attribution ever needs the same shape.\ndcat:Role rdfs:subClassOf skos:Concept, so the skos:prefLabel / skos:inScheme furniture of a concept is permitted alongside; it is not required here because DCAT states no cardinality constraints on the class -- dcat.ttl declares no rdfs:subClassOf and no owl:Restriction on dcat:Relationship, and the \"mandatory\" wording in the DCAT-3 document is prose in the spec tables rather than an axiom in the vocabulary.",
@@ -2701,7 +3929,7 @@
                     ]
                 },
                 "dcterms:relation": {
-                    "description": "The related resource -- the DCAT canonical pointer to what is being related to, which is distinct from schema:url, the presentation URL of the link itself.\nAn @id reference is the RECOMMENDED form and a string is permitted, which is DCMI's own position: \"Recommended practice is to identify the related resource by means of a URI. If this is not possible or feasible, a string conforming to a formal identification system may be provided.\" DCMI declares no rdfs:range for this property, and of the 13 DCMI properties carrying an \"intended to be used with non-literal values\" restriction, this is deliberately not one. dcat.ttl does not re-declare or constrain it at all -- the only triple mentioning it in the whole DCAT vocabulary is `dcat:distribution rdfs:subPropertyOf dcterms:relation`.\nSo objectReference-only would be stricter than both DCAT and DCMI and would reject a form the specification sanctions. The anyOf matches how schema:additionalType is handled here: both forms valid, the object form used in examples and required only where a `contains` pins a specific value.\nIt was string-only until 2026-10-01, which rejected the @id form outright. Reported from outside by a PSDI validator taking a things-not-strings approach (profile-core#16): their DCAT catalogue mirrors the DCAT-3 spec examples and wrote {\"@id\": ...}, which failed both layers -- while CDIF's own documented URI serialization policy (agents.md) says URI values SHOULD be {\"@id\": ...}. The register required the one form its own policy argues against.",
+                    "description": "The related resource -- the DCAT canonical pointer to what is being related to, which is distinct from schema:url, the presentation URL of the link itself.\nAn @id reference is the RECOMMENDED form and a string is permitted, which is DCMI's own position: \"Recommended practice is to identify the related resource by means of a URI. If this is not possible or feasible, a string conforming to a formal identification system may be provided.\" DCMI declares no rdfs:range for this property, and of the 13 DCMI properties carrying an \"intended to be used with non-literal values\" restriction, this is deliberately not one. dcat.ttl does not re-declare or constrain it at all -- the only triple mentioning it in the whole DCAT vocabulary is `dcat:distribution rdfs:subPropertyOf dcterms:relation`.\nSo objectReference-only would be stricter than both DCAT and DCMI and would reject a form the specification sanctions. The anyOf matches how schema:additionalType is handled here: both forms valid, the object form used in examples and required only where a `contains` pins a specific value.",
                     "anyOf": [
                         {
                             "$ref": "#/$defs/ObjectReference"
@@ -2731,6 +3959,152 @@
                 },
                 {
                     "$ref": "#/$defs/Organization"
+                }
+            ]
+        },
+        "Rule": {
+            "type": "object",
+            "properties": {
+                "@id": {
+                    "type": "string",
+                    "format": "iri"
+                },
+                "@type": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "odrl:target": {
+                    "$ref": "#/$defs/Target"
+                },
+                "odrl:output": {
+                    "$ref": "#/$defs/Target",
+                    "description": "An asset created by exercising the action, e.g. the result of odrl:derive."
+                },
+                "odrl:action": {
+                    "$ref": "#/$defs/OdrlAction"
+                },
+                "odrl:assigner": {
+                    "$ref": "#/$defs/PartyRef"
+                },
+                "odrl:assignee": {
+                    "$ref": "#/$defs/PartyRef"
+                },
+                "odrl:constraint": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/OdrlConstraint"
+                    }
+                }
+            },
+            "required": [
+                "odrl:action"
+            ]
+        },
+        "Target": {
+            "description": "The asset, as a reference or an Asset or AssetCollection node.",
+            "anyOf": [
+                {
+                    "$ref": "#/$defs/ObjectReference"
+                },
+                {
+                    "title": "ODRL Asset",
+                    "description": "An ODRL 2.2 Asset (https://www.w3.org/TR/odrl-model/#asset) or AssetCollection (https://www.w3.org/TR/odrl-model/#asset-collection): the resource a rule applies to. In CDIF this is normally a distribution or data service, identified by its IRI. An AssetCollection groups assets: either the collection itself, identified by @id, or a subset of one, where odrl:source names the collection and odrl:refinement narrows it (e.g. the CSV distributions of a dataset).",
+                    "type": "object",
+                    "properties": {
+                        "@context": {
+                            "type": "object",
+                            "description": "JSON-LD namespace prefixes for ODRL properties.",
+                            "properties": {
+                                "odrl": {
+                                    "const": "http://www.w3.org/ns/odrl/2/"
+                                }
+                            }
+                        }
+                    },
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "@type": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "contains": {
+                                        "const": "odrl:Asset"
+                                    }
+                                },
+                                "@id": {
+                                    "type": "string",
+                                    "format": "iri"
+                                },
+                                "odrl:partOf": {
+                                    "description": "AssetCollections this asset is a member of.",
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/$defs/ObjectReference"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "@type",
+                                "@id"
+                            ]
+                        },
+                        {
+                            "description": "Per ODRL, a refined collection is identified through odrl:source, so odrl:refinement requires odrl:source.",
+                            "type": "object",
+                            "properties": {
+                                "@type": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "contains": {
+                                        "const": "odrl:AssetCollection"
+                                    }
+                                },
+                                "@id": {
+                                    "type": "string",
+                                    "format": "iri"
+                                },
+                                "odrl:source": {
+                                    "$ref": "#/$defs/ObjectReference",
+                                    "description": "The collection this one is drawn from."
+                                },
+                                "odrl:refinement": {
+                                    "description": "Constraints selecting the members of odrl:source that belong to this collection.",
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "items": {
+                                        "$ref": "#/$defs/OdrlConstraint"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "@type"
+                            ],
+                            "anyOf": [
+                                {
+                                    "required": [
+                                        "@id"
+                                    ]
+                                },
+                                {
+                                    "required": [
+                                        "odrl:source"
+                                    ]
+                                }
+                            ],
+                            "dependentRequired": {
+                                "odrl:refinement": [
+                                    "odrl:source"
+                                ]
+                            }
+                        }
+                    ]
                 }
             ]
         },
@@ -2796,7 +4170,7 @@
                     "type": "string"
                 },
                 {
-                    "description": "A SKOS concept identified by URI, a schema:DefinedTerm, or an inline cdif:Concept. Shared shape used wherever a CDIF property carries either a controlled-vocabulary reference or an inline concept definition.",
+                    "description": "A SKOS concept identified by URI, a schema:DefinedTerm, or an inline skos:Concept. Shared shape used wherever a CDIF property carries either a controlled-vocabulary reference or an inline concept definition.",
                     "anyOf": [
                         {
                             "$ref": "#/$defs/ObjectReference",
@@ -2809,6 +4183,258 @@
                             "$ref": "#/$defs/Concept"
                         }
                     ]
+                }
+            ]
+        },
+        "constraintList": {
+            "description": "The operand constraints, as an RDF list ({\"@list\": [...]}), each inline or an {@id} reference.",
+            "type": "object",
+            "properties": {
+                "@list": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/ObjectReference"
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "@id": {
+                                        "description": "Optional; needed when a LogicalConstraint refers to this constraint by reference.",
+                                        "type": "string",
+                                        "format": "iri"
+                                    },
+                                    "@type": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "contains": {
+                                            "const": "odrl:Constraint"
+                                        }
+                                    },
+                                    "odrl:leftOperand": {
+                                        "description": "Reference to an ODRL LeftOperand left operand. Open: any IRI is accepted, so ODRL profile terms (e.g. cdifa1:) validate; the examples list the 32 non-deprecated ODRL 2.2 LeftOperand terms.",
+                                        "type": "object",
+                                        "properties": {
+                                            "@id": {
+                                                "type": "string",
+                                                "examples": [
+                                                    "odrl:absolutePosition",
+                                                    "odrl:absoluteSize",
+                                                    "odrl:absoluteSpatialPosition",
+                                                    "odrl:absoluteTemporalPosition",
+                                                    "odrl:count",
+                                                    "odrl:dateTime",
+                                                    "odrl:delayPeriod",
+                                                    "odrl:deliveryChannel",
+                                                    "odrl:elapsedTime",
+                                                    "odrl:event",
+                                                    "odrl:fileFormat",
+                                                    "odrl:industry",
+                                                    "odrl:language",
+                                                    "odrl:media",
+                                                    "odrl:meteredTime",
+                                                    "odrl:payAmount",
+                                                    "odrl:percentage",
+                                                    "odrl:product",
+                                                    "odrl:purpose",
+                                                    "odrl:recipient",
+                                                    "odrl:relativePosition",
+                                                    "odrl:relativeSize",
+                                                    "odrl:relativeSpatialPosition",
+                                                    "odrl:relativeTemporalPosition",
+                                                    "odrl:resolution",
+                                                    "odrl:spatial",
+                                                    "odrl:spatialCoordinates",
+                                                    "odrl:systemDevice",
+                                                    "odrl:timeInterval",
+                                                    "odrl:unitOfCount",
+                                                    "odrl:version",
+                                                    "odrl:virtualLocation"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "@id"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "odrl:operator": {
+                                        "description": "Reference to an ODRL Operator operator. Open: any IRI is accepted, so ODRL profile terms (e.g. cdifa1:) validate; the examples list the 12 non-deprecated ODRL 2.2 Operator terms.",
+                                        "type": "object",
+                                        "properties": {
+                                            "@id": {
+                                                "type": "string",
+                                                "examples": [
+                                                    "odrl:eq",
+                                                    "odrl:gt",
+                                                    "odrl:gteq",
+                                                    "odrl:hasPart",
+                                                    "odrl:isA",
+                                                    "odrl:isAllOf",
+                                                    "odrl:isAnyOf",
+                                                    "odrl:isNoneOf",
+                                                    "odrl:isPartOf",
+                                                    "odrl:lt",
+                                                    "odrl:lteq",
+                                                    "odrl:neq"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "@id"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "odrl:rightOperand": {
+                                        "description": "A literal, a value object ({\"@value\", \"@type\"}) or an {@id} reference."
+                                    },
+                                    "odrl:rightOperandReference": {
+                                        "$ref": "#/$defs/ObjectReference",
+                                        "description": "An IRI whose dereferenced value is the right operand."
+                                    },
+                                    "odrl:dataType": {
+                                        "$ref": "#/$defs/ObjectReference",
+                                        "description": "Datatype of the right operand, e.g. xsd:decimal."
+                                    },
+                                    "odrl:unit": {
+                                        "$ref": "#/$defs/ObjectReference",
+                                        "description": "Unit of the right operand, e.g. a currency or unit of measure."
+                                    },
+                                    "odrl:status": {
+                                        "description": "The current value of the left operand, for comparison with the right operand."
+                                    }
+                                },
+                                "required": [
+                                    "odrl:leftOperand",
+                                    "odrl:operator"
+                                ],
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "odrl:rightOperand"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "odrl:rightOperandReference"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "@list"
+            ]
+        },
+        "hasAssignee": {
+            "description": "An assignee at policy level, or on every permission and prohibition.",
+            "anyOf": [
+                {
+                    "required": [
+                        "odrl:assignee"
+                    ]
+                },
+                {
+                    "properties": {
+                        "odrl:permission": {
+                            "items": {
+                                "required": [
+                                    "odrl:assignee"
+                                ]
+                            }
+                        },
+                        "odrl:prohibition": {
+                            "items": {
+                                "required": [
+                                    "odrl:assignee"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "hasAssigner": {
+            "description": "An assigner at policy level, or on every permission and prohibition.",
+            "anyOf": [
+                {
+                    "required": [
+                        "odrl:assigner"
+                    ]
+                },
+                {
+                    "properties": {
+                        "odrl:permission": {
+                            "items": {
+                                "required": [
+                                    "odrl:assigner"
+                                ]
+                            }
+                        },
+                        "odrl:prohibition": {
+                            "items": {
+                                "required": [
+                                    "odrl:assigner"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "hasPermissionOrProhibition": {
+            "anyOf": [
+                {
+                    "required": [
+                        "odrl:permission"
+                    ]
+                },
+                {
+                    "required": [
+                        "odrl:prohibition"
+                    ]
+                }
+            ]
+        },
+        "hasTarget": {
+            "description": "A target at policy level, or on every rule.",
+            "anyOf": [
+                {
+                    "required": [
+                        "odrl:target"
+                    ]
+                },
+                {
+                    "properties": {
+                        "odrl:permission": {
+                            "items": {
+                                "required": [
+                                    "odrl:target"
+                                ]
+                            }
+                        },
+                        "odrl:prohibition": {
+                            "items": {
+                                "required": [
+                                    "odrl:target"
+                                ]
+                            }
+                        },
+                        "odrl:obligation": {
+                            "items": {
+                                "required": [
+                                    "odrl:target"
+                                ]
+                            }
+                        }
+                    }
                 }
             ]
         },
@@ -2842,7 +4468,7 @@
                             "minItems": 1
                         },
                         "time:hasTRS": {
-                            "description": "identifier for a temporal reference system, as a URI string or an object reference ({\"@id\": ...}), matching the SHACL rule and the guide (review IG-1.2-hasTRS); default is million years before present as a decimal number",
+                            "description": "identifier for a temporal reference system, as a URI string or an object reference ({\"@id\": ...}), matching the SHACL rule and the guide; default is million years before present as a decimal number",
                             "anyOf": [
                                 {
                                     "type": "string",
@@ -2873,7 +4499,7 @@
         },
         "quantitativeValue_type": {
             "type": "object",
-            "description": "Pixel width of this distribution when it is a single raster file, as a QuantitativeValue. schema:width has schema:MediaObject in its domain. A QuantitativeValue rather than a bare number because the same property carries physical dimensions elsewhere, so the unit has to be stated. (schema:contentSize above is a plain string for historical reasons; that inconsistency is left alone rather than widened.)",
+            "description": "Pixel width of this distribution when it is a single raster file, as a QuantitativeValue. schema:width has schema:MediaObject in its domain. A QuantitativeValue rather than a bare number because the same property carries physical dimensions elsewhere, so the unit has to be stated.",
             "properties": {
                 "@type": {
                     "type": "array",
@@ -2895,6 +4521,7 @@
                 }
             },
             "required": [
+                "@type",
                 "schema:value"
             ]
         }
