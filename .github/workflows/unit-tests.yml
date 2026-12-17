@@ -1,0 +1,44 @@
+# Run the unit tests in tests/ on every pull request.
+#
+# There is no path filter: the suite takes seconds, and a check that reports on only
+# some pull requests cannot be made a required one.
+name: unit-tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # requests is the pyld document loader that FrameAndValidate sets at import, so
+      # without it every test module that imports FrameAndValidate fails to load.
+      - name: Install dependencies
+        run: pip install jsonschema pyld pyshacl requests
+
+      - name: Run the unit tests
+        # A test skips itself when pyld, pyshacl or jsonschema is missing, or when the
+        # frame file is absent. All of those are installed or checked out here, so a
+        # skip means this job has stopped testing something, and it fails the run.
+        run: |
+          python - <<'PY'
+          import sys
+          import unittest
+
+          result = unittest.TextTestRunner(verbosity=2).run(
+              unittest.defaultTestLoader.discover("tests"))
+          for test, reason in result.skipped:
+              print(f"::error::skipped: {test}: {reason}")
+          ok = result.wasSuccessful() and result.testsRun and not result.skipped
+          sys.exit(0 if ok else 1)
+          PY
