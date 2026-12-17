@@ -71,6 +71,22 @@ class CollapseReferenceSlots(unittest.TestCase):
         self.assertEqual(out["a"]["cdif:references"], {"@id": "#cs"})
         self.assertEqual(out["b"]["cdif:references"], scheme)
 
+    def test_descriptor_entry_variable_is_collapsed_when_defined_in_variable_measured(self):
+        var = {"@id": "#hr", "@type": ["schema:PropertyValue", "cdi:InstanceVariable"], "schema:name": "heart_rate"}
+        entry = {"@type": ["cdif:DescriptorValueEntry"], "cdif:value": "heart_rate"}
+        doc = {"@id": "#root", "schema:variableMeasured": [dict(var)],
+               "cdif:takesValuesFrom": [dict(entry, **{"cdif:isDefinedBy": dict(var)})]}
+        out = collapse_reference_slots(doc)
+        self.assertEqual(out["cdif:takesValuesFrom"][0]["cdif:isDefinedBy"], {"@id": "#hr"})
+        self.assertEqual(out["schema:variableMeasured"], [var])
+
+    def test_descriptor_entry_variable_defined_nowhere_else_stays_inline(self):
+        var = {"@id": "#hr", "@type": ["cdi:RepresentedVariable"], "schema:name": "heart_rate"}
+        doc = {"@id": "#root", "cdif:takesValuesFrom": [
+            {"@type": ["cdif:DescriptorValueEntry"], "cdif:value": "heart_rate", "cdif:isDefinedBy": dict(var)}]}
+        out = collapse_reference_slots(doc)
+        self.assertEqual(out["cdif:takesValuesFrom"][0]["cdif:isDefinedBy"], var)
+
     def test_reference_to_root_is_collapsed(self):
         doc = {"@id": "#root", "schema:name": "Root",
                "schema:subjectOf": {"@id": "#rec", "schema:about": {"@id": "#root", "schema:name": "Root"}}}
