@@ -439,6 +439,10 @@ REFERENCE_ONLY_KEYS = (
     # A rule's target is an asset described elsewhere -- for CDIF Access, the
     # distribution that carries the policy -- and framing embeds it whole.
     'odrl:target',
+    # Sealed {@id} on cdif:DescriptorValueEntry, its only definition: the variable
+    # a descriptor code names is defined in schema:variableMeasured and referenced
+    # from the entry, and framing embeds a second copy there.
+    'cdif:isDefinedBy',
 )
 
 # 2.0 gave cdif:references a second use (D04), so it is reference-only on one class
